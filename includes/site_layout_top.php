@@ -25,6 +25,14 @@ $activeNav = $activeNav ?? null;
 $baseHref = !empty($useBaseHref)
     ? rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/'
     : null;
+// Een Apache-alias kan SCRIPT_NAME herschrijven tot een pad zonder installatiemap.
+if ($baseHref !== null && in_array($activeNav, ['contact', 'verhuur'], true)) {
+    $requestPath = rtrim(explode('?', $_SERVER['REQUEST_URI'] ?? '', 2)[0], '/');
+    if (basename($requestPath) === $activeNav) {
+        $baseHref = '/' . trim(dirname($requestPath), '/');
+        $baseHref = rtrim($baseHref, '/') . '/';
+    }
+}
 if ($isHome) {
     array_unshift($jsonLd, organization_json_ld());
 }

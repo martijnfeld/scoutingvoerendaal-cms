@@ -91,43 +91,16 @@ include __DIR__ . '/includes/site_layout_top.php';
 <section class="alt" id="contact">
   <div class="container">
     <h2 class="section-title">Contact</h2>
-    <p class="section-sub"><?= e(get_setting('contact_intro')) ?></p>
-
-    <div class="contact-grid">
-      <div class="contact-card">
-        <h3>Clubgebouw</h3>
-        <address>
-          <a href="<?= e(get_setting('org_maps_link')) ?>" target="_blank" rel="noopener noreferrer"><?= e(get_setting('org_straat')) ?><br><?= e(get_setting('org_postcode')) ?> <?= e(get_setting('org_plaats')) ?></a>
-        </address>
-        <?php if (get_setting('org_gebouw_extra')): ?>
-        <p><small><i><?= e(get_setting('org_gebouw_extra')) ?></i></small></p>
-        <?php endif; ?>
-        <p>Tel: <?= e(get_setting('org_telefoon_display')) ?> <small><i><?= e(get_setting('org_telefoon_note')) ?></i></small></p>
-      </div>
-      <div class="contact-card">
-        <h3>Correspondentieadres</h3>
-        <p><?= get_setting('correspondentie_adres') /* HTML toegestaan (regeleinde) */ ?></p>
-        <p><a href="mailto:<?= e(get_setting('org_email')) ?>"<?= ga_event_attrs('contact_click', ['contact_type' => 'algemeen', 'contact_method' => 'email', 'section' => 'contact']) ?>><?= e(get_setting('org_email')) ?></a></p>
-        <hr>
-        <h3>Declaraties</h3>
-        <p>Wil je gemaakte onkosten declareren? Dat kan digitaal <a href="<?= e(get_setting('declaratie_link')) ?>" target="_blank">via deze link.</a></p>
-      </div>
-      <div class="contact-card">
-        <h3>Volg ons</h3>
-        <p>Blijf op de hoogte via social media.</p>
-        <div class="social-row">
-          <a href="<?= e(get_setting('social_facebook')) ?>" target="_blank" rel="noopener" aria-label="Facebook">
-            <i class="fa-brands fa-facebook-f"></i>
-          </a>
-          <a href="<?= e(get_setting('social_instagram')) ?>" target="_blank" rel="noopener" aria-label="Instagram">
-            <i class="fa-brands fa-instagram"></i>
-          </a>
-          <a href="<?= e(get_setting('social_youtube')) ?>" target="_blank" rel="noopener" aria-label="YouTube">
-            <i class="fa-brands fa-youtube"></i>
-          </a>
-        </div>
-      </div>
+    <p class="section-sub">Heb je een vraag of zoek je de weg naar ons clubgebouw?</p>
+    <?php if (contact_page_active()): ?>
+    <div class="text-center">
+      <a class="btn btn-home" href="<?= e(contact_url()) ?>">Naar de contactpagina</a>
     </div>
+    <?php else: ?>
+    <div class="text-center">
+      <a href="mailto:<?= e(get_setting('org_email')) ?>"><?= e(get_setting('org_email')) ?></a>
+    </div>
+    <?php endif; ?>
   </div>
 </section>
 <?php include __DIR__ . '/includes/site_layout_bottom.php'; ?>

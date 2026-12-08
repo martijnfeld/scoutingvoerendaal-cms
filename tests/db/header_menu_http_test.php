@@ -37,6 +37,8 @@ if ($path === '/') {
     $script = '/sitemap.php';
 } elseif ($path === '/programma') {
     $script = '/programma.php';
+} elseif ($path === '/contact') {
+    $script = '/contact.php';
 } elseif ($path === '/verhuur') {
     $script = '/verhuur.php';
 } elseif ($path === '/speltakken') {
@@ -292,7 +294,7 @@ test('paginaoverzicht deelt headerstijl en beschermt standaardpaginas en publica
     // De standaardkoppeling naar Speltakken verhindert uitschakelen.
     assert_contains('Verwijder eerst de navigatiekoppelingen', page_http_action('speltakken', 0, 'toggle')['body']);
     header_assert_status(200, http_get('speltakken'));
-    db()->exec("DELETE FROM header_menu_items WHERE parent_id IS NOT NULL");
+    db()->exec("DELETE FROM header_menu_items WHERE parent_id IS NOT NULL AND (seed_key IS NULL OR seed_key != 'verhuur')");
     db()->exec("DELETE FROM header_menu_items WHERE link_type='speltakken'");
     header_assert_status(303, page_http_action('speltakken', 0, 'toggle'));
     header_assert_status(404, http_get('speltakken'));
@@ -350,7 +352,7 @@ test('Verhuur respecteert publicatie, verborgen dropdowns, sitemap en subdirecto
     $public = http_get('vereniging/verhuur');
     header_assert_status(200, $public);
     assert_contains('<base href="/vereniging/">', $public['body']);
-    assert_contains('href="verhuur" aria-current="page">Verhuur', $public['body']);
+    assert_contains('href="contact" aria-current="page">Contact', $public['body']);
     assert_contains('Verwijder eerst de navigatiekoppelingen', page_http_action('verhuur', 0, 'toggle')['body']);
     db()->exec("UPDATE header_menu_items SET actief = 0 WHERE seed_key = 'verhuur'");
     assert_contains('Verwijder eerst de navigatiekoppelingen', page_http_action('verhuur', 0, 'toggle')['body']);
@@ -381,6 +383,20 @@ test('Verhuur respecteert publicatie, verborgen dropdowns, sitemap en subdirecto
         WHERE entiteit = 'pagina' AND actie = 'toggle' AND omschrijving LIKE '%Verhuur%'")->fetchColumn());
 });
 
+test('Contact blijft bewerkbaar na uitschakelen en verdwijnt uit de sitemap', function () {
+    header_assert_status(200, http_get('vereniging/contact'));
+    assert_contains('<base href="/vereniging/">', http_get('vereniging/contact')['body']);
+    assert_contains('Verwijder eerst de navigatiekoppelingen', page_http_action('contact', 0, 'toggle')['body']);
+    db()->exec("UPDATE header_menu_items SET actief = 0 WHERE seed_key = 'contact'");
+    assert_contains('Verwijder eerst de navigatiekoppelingen', page_http_action('contact', 0, 'toggle')['body']);
+    db()->exec("DELETE FROM header_menu_items WHERE seed_key = 'contact' OR label = 'Publicatiemenu'");
+    header_assert_status(303, page_http_action('contact', 0, 'toggle'));
+    header_assert_status(404, http_get('contact'));
+    assert_not_contains('/contact</loc>', http_get('sitemap.php')['body']);
+    assert_not_contains('Naar de contactpagina', http_get('')['body']);
+    header_assert_status(200, http_get('admin/pagina_form.php?pagina=contact&tab=locatie'));
+    header_assert_status(303, page_http_action('contact', 0, 'toggle'));
+});
 test('HTTP-fallback vóór migratie veroorzaakt geen fout en wijzigt geen gegevens', function () {
     db()->exec('DROP TABLE header_menu_items');
     db()->exec("INSERT INTO pages (titel,slug,in_menu) VALUES ('Legacy menu','http-legacy',1)");

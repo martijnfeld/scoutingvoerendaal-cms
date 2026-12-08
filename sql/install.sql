@@ -175,8 +175,13 @@ INSERT IGNORE INTO header_menu_items (label, link_type, link_value, dropdown_typ
 ('Programma', 'programma', '', 'programme', 2, 'programma'),
 ('Speltakken', 'speltakken', '', 'speltakken', 3, 'speltakken'),
 ('Lid worden', 'section', 'lidworden', 'none', 4, 'lidworden'),
-('Verhuur', 'verhuur', '', 'none', 5, 'verhuur'),
-('Contact', 'section', 'contact', 'none', 6, 'contact');
+('Contact', 'contact', '', 'manual', 6, 'contact');
+INSERT IGNORE INTO header_menu_items (parent_id, label, link_type, link_value, dropdown_type, volgorde, seed_key)
+SELECT id, 'Verhuur', 'verhuur', '', 'none', 5, 'verhuur' FROM header_menu_items WHERE seed_key = 'contact';
+INSERT IGNORE INTO header_menu_items (parent_id, label, link_type, volgorde, seed_key)
+SELECT id, 'Contact', 'contact', 1, 'contact_submenu' FROM header_menu_items WHERE seed_key = 'contact'
+UNION ALL
+SELECT id, 'Declareren', 'declaratie', 10, 'declaratie_submenu' FROM header_menu_items WHERE seed_key = 'contact';
 INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('header_menu_initialized', '1');
 
 -- ------------------------------------------------------------
@@ -360,7 +365,7 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('feature3_image', ''),
     ('feature3_alt', 'Bevers buiten'),
     ('feature3_title', 'Snel naar'),
-    ('feature3_text', 'Direct naar het programma, contactgegevens of informatie over verhuur van ons clubgebouw.<br><a href="programma">Programma</a> &middot; <a href="#contact">Contact</a> &middot; <a href="verhuur">Verhuur</a>'),
+    ('feature3_text', 'Direct naar het programma, contactgegevens of informatie over verhuur van ons clubgebouw.<br><a href="programma">Programma</a> &middot; <a href="contact">Contact</a> &middot; <a href="verhuur">Verhuur</a>'),
 
     ('programma_intro', 'Bekijk het actuele programma per speltak.'),
     ('programma_footer_note', 'Het programma is ook te zien in de Scouting-app.'),
@@ -384,6 +389,10 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('verhuur_contact_tekst', 'Interesse of vragen over beschikbaarheid?'),
     ('verhuur_email', 'verhuur@example.org'),
 
+    ('contact_page_active', '1'),
+    ('contact_meta_omschrijving', ''),
+    ('contact_menu_migrated', '1'),
+    ('contact_submenu_migrated', '1'),
     ('contact_intro', 'We horen graag van je.'),
 
     ('footer_copyright', 'Copyright &copy; {jaar} Scouting Voorbeeld')

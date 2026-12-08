@@ -298,6 +298,16 @@ function speltakken_url(bool $absolute = false): string
     return $absolute ? absolute_url(SPELTAKKEN_PATH) : SPELTAKKEN_PATH;
 }
 
+function contact_url(bool $absolute = false): string
+{
+    return $absolute ? absolute_url('contact') : 'contact';
+}
+
+function contact_page_active(): bool
+{
+    return get_setting('contact_page_active', '1') === '1';
+}
+
 /** URL van de eigen pagina van een speltak: "speltakken/<slug>". */
 function speltak_url(string $slug, bool $absolute = false): string
 {
@@ -411,7 +421,7 @@ function get_page_by_slug(string $slug): ?array
  * map met die naam in de websitemap staat (die gaat in .htaccess voor), of
  * een eigen rewrite-regel (de speltakpagina's, SPELTAKKEN_PATH).
  */
-const PAGE_RESERVED_SLUGS = ['admin', 'api', 'assets', 'backups', 'cron', 'docker', 'docs', 'includes', 'programma', 'speltakken', 'sql', 'tests', 'tools', 'verhuur'];
+const PAGE_RESERVED_SLUGS = ['admin', 'api', 'assets', 'backups', 'contact', 'cron', 'docker', 'docs', 'includes', 'programma', 'speltakken', 'sql', 'tests', 'tools', 'verhuur'];
 
 /**
  * URL van een losse pagina: "<slug>" (relatief t.o.v. de websitemap, via

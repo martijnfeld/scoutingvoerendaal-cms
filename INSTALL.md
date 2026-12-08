@@ -62,8 +62,8 @@ Ga naar `https://jouw-domein.nl/admin/` en log in met het zojuist
 aangemaakte account. Vanuit het beheerpaneel kun je:
 
 - **Systeem → Instellingen** — Algemeen, Statistieken & cookies, Organisatie & contact en Footer.
-- **Inhoud → Pagina's** — Home, Programma, Speltakken en Verhuur staan als vaste pagina’s in
-  hetzelfde overzicht als zelf aangemaakte pagina’s. Speltakken en Verhuur kunnen worden uitgeschakeld
+- **Inhoud → Pagina's** — Home, Programma, Speltakken, Verhuur en Contact staan als vaste pagina’s in
+  hetzelfde overzicht als zelf aangemaakte pagina’s. Speltakken, Verhuur en Contact kunnen worden uitgeschakeld
   nadat alle bijbehorende headerkoppelingen via **Inhoud → Menu** zijn verwijderd, ook verborgen
   koppelingen en submenu-items.
 - **Inhoud → Pagina’s → Verhuur** — beheer op `/verhuur` de tekst, hoofdfoto en optionele
@@ -71,7 +71,10 @@ aangemaakte account. Vanuit het beheerpaneel kun je:
   Bestanden, ordenen, verbergen en voorzien van alt-tekst en een onderschrift. Verwijderen uit de
   galerij laat het bestand beschikbaar in Bestanden. Ook verborgen foto’s en foto’s van een
   uitgeschakelde pagina houden daar hun bestandsbescherming.
-- **Verhuur → Locatie** — bewerk **Bereikbaarheid** en bekijk het adres en de kaart ernaast.
+- **Contact** — beheer de introductie voor `/contact` via **Inhoud → Pagina’s → Contact**.
+  Contact is standaard een hoofdlink met Contact, Verhuur en Declareren in het submenu.
+  De declaratieknoppen volgen de link onder **Organisatie & contact**.
+- **Contact of Verhuur → Locatie** — bewerk **Bereikbaarheid** en bekijk het adres en de kaart ernaast.
   Het adres, de routelink en de verhuurkaart beheer je via **Systeem → Instellingen → Organisatie & contact**.
   Voor een afwijkende kaartlocatie gebruik je de HTTPS-URL uit Google Maps via **Delen → Kaart insluiten**.
   Bezoekers en beheerders laden Google Maps pas met **Kaart laden**. Voor OpenStreetMap geef je coördinaten op als
@@ -432,7 +435,10 @@ de schemawijziging. Open die pagina via **Inhoud → Pagina’s**, sla hem op me
 slug en kies opnieuw **Alleen migraties uitvoeren**. Controleer na de migratie
 de openbare verhuurpagina en de bestaande menukoppelingen. Migratie
 `0018_verhuur_bereikbaarheid.php` voegt eventuele eerdere aanvullende adrestekst
-samen met het veld **Bereikbaarheid**.
+samen met het veld **Bereikbaarheid**. Migratie `0019_contact_page.php` zet bestaande
+Contact-sectiebestemmingen om naar de vaste Contactpagina en verplaatst het standaarditem
+Verhuur naar het Contact-submenu. Bij een slugconflict met `contact` geldt dezelfde aanpak.
+Migratie `0020_contact_submenu.php` voegt Contact en Declareren toe aan het standaard Contact-submenu.
 
 ## Beveiliging
 

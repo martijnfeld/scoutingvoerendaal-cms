@@ -372,19 +372,13 @@ table.leeftijden tr:nth-child(even){background:#fafafa;}
 .btn-download:hover{background:var(--green-dark); text-decoration:none; color:#fff;}
 
 /* ---- verhuur ---- */
-.verhuur-informatie{background:var(--light); border-top:3px solid var(--green);}
+.club-informatie{background:var(--light); border-top:3px solid var(--green);}
 .verhuur-opsomming > :last-child{margin-bottom:0;}
 .verhuur-opsomming li + li{margin-top:.35rem;}
 .verhuur-opsomming li::marker{color:var(--green-dark);}
 .verhuur-galerijfoto:focus-visible{outline:2px solid var(--green-dark); outline-offset:3px;}
 
 /* ---- contact ---- */
-.contact-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;}
-.contact-card{
-  background:#fff; border:1px solid #e2e2e2; border-radius:10px; padding:24px;
-}
-.contact-card h3{margin-top:0; color:var(--green-dark); display:flex; align-items:center; gap:8px;}
-.contact-card p{margin:4px 0;}
 .social-row{display:flex; gap:14px; margin-top:10px;}
 .social-row a{
   display:flex; align-items:center; justify-content:center;
@@ -425,10 +419,10 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .btn:hover, .btn-download:hover, .speltak-jump a:hover{transform:translateY(-2px);}
 .social-row a{transition:background-color .2s ease, transform .2s ease;}
 .social-row a:hover{transform:translateY(-3px) scale(1.06);}
-.feature-card, .info-card, .contact-card, .prog-item{
+.feature-card, .info-card, .prog-item{
   transition:transform .25s ease, box-shadow .25s ease;
 }
-.feature-card:hover, .info-card:hover, .contact-card:hover{
+.feature-card:hover, .info-card:hover{
   transform:translateY(-4px);
   box-shadow:0 10px 24px rgba(0,0,0,0.12);
 }
@@ -448,8 +442,7 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .section-title,
 .section-sub,
 .feature-card,
-.info-card,
-.contact-card{
+.info-card{
   opacity:0;
   transform:translateY(24px);
   transition:opacity .6s ease, transform .6s ease;
@@ -457,8 +450,7 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .section-title.is-visible,
 .section-sub.is-visible,
 .feature-card.is-visible,
-.info-card.is-visible,
-.contact-card.is-visible{
+.info-card.is-visible{
   opacity:1;
   transform:translateY(0);
 }
@@ -467,8 +459,6 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .info-cards .info-card:nth-child(2){transition-delay:90ms;}
 .info-cards .info-card:nth-child(3){transition-delay:180ms;}
 .info-cards .info-card:nth-child(4){transition-delay:270ms;}
-.contact-grid .contact-card:nth-child(2){transition-delay:90ms;}
-.contact-grid .contact-card:nth-child(3){transition-delay:180ms;}
 
 /* ---- respect reduced-motion preference ---- */
 @media (prefers-reduced-motion: reduce){

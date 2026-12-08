@@ -45,8 +45,8 @@ function settings_schema(): array
                 'org_plaats' => ['label' => 'Plaats', 'type' => 'text'],
                 'org_land' => ['label' => 'Landcode', 'type' => 'text', 'hint' => 'Bijvoorbeeld NL'],
                 'org_maps_link' => ['label' => 'Google Maps link', 'type' => 'text'],
-                'verhuur_map_active' => ['label' => 'Kaart op Verhuur tonen', 'type' => 'checkbox', 'default' => '1'],
-                'verhuur_map_url' => ['label' => 'Kaartlocatie voor Verhuur', 'type' => 'text',
+                'verhuur_map_active' => ['label' => 'Kaart op Contact en Verhuur tonen', 'type' => 'checkbox', 'default' => '1'],
+                'verhuur_map_url' => ['label' => 'Kaartlocatie voor Contact en Verhuur', 'type' => 'text',
                     'normalize' => 'verhuur_map_normalize', 'hint' => 'Optioneel. Vul breedtegraad en lengtegraad in, gescheiden door een komma, voor OpenStreetMap. Een bestaande Google Maps-insluitlink blijft bruikbaar.'],
                 'org_gebouw_extra' => ['label' => 'Extra routebeschrijving', 'type' => 'text'],
                 'org_email' => ['label' => 'E-mailadres', 'type' => 'text'],
@@ -124,7 +124,7 @@ function settings_schema(): array
             ],
         ],
         'verhuur_locatie' => [
-            'audit_label' => 'Bereikbaarheid voor Verhuur opgeslagen',
+            'audit_label' => 'Bereikbaarheid voor Contact en Verhuur opgeslagen',
             'label' => 'Locatie',
             'fields' => [
                 'verhuur_bereikbaarheid' => ['label' => 'Bereikbaarheid', 'type' => 'html',
@@ -133,7 +133,11 @@ function settings_schema(): array
         ],
         'contact' => [
             'label' => 'Contact',
+            'audit_label' => 'Contactpagina opgeslagen',
+            'intro' => '<p>Beheer e-mail, telefoon, correspondentie en sociale media via <a href="settings.php?tab=organisatie">Organisatie &amp; contact</a>.</p>',
             'fields' => [
+                'contact_meta_omschrijving' => ['label' => 'Meta-omschrijving', 'type' => 'textarea',
+                    'hint' => 'Optioneel. Zonder omschrijving gebruikt de website de introtekst.'],
                 'contact_intro' => ['label' => 'Introtekst', 'type' => 'textarea'],
             ],
         ],

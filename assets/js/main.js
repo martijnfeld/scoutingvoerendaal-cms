@@ -179,7 +179,7 @@
   }
 
   var revealEls = Array.prototype.slice.call(document.querySelectorAll(
-    '.section-title, .section-sub, .feature-card, .info-card, .contact-card'
+    '.section-title, .section-sub, .feature-card, .info-card'
   ));
   if(revealEls.length){
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -304,7 +304,7 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
     $xpath = new DOMXPath($dom);
     $lists = $xpath->query('//ul[@aria-label="Pagina’s"]');
     assert_same(1, $lists->length, 'één gezamenlijk paginaoverzicht');
-    foreach (['Home', 'Programma', 'Speltakken', 'Verhuur'] as $title) {
+    foreach (['Home', 'Programma', 'Speltakken', 'Verhuur', 'Contact'] as $title) {
         $rows = $xpath->query('.//li[.//a[@class="header-admin-item-title" and text()="' . $title . '"]]', $lists->item(0));
         assert_same(1, $rows->length, $title);
         assert_same(1, $xpath->query('.//button[@aria-label="Verwijderen: ' . $title . '" and @disabled]', $rows->item(0))->length,
@@ -338,7 +338,7 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
         assert_status(303, $r, 'paginabeheer');
         assert_same(legacy_settings_url($tab), http_header($r, 'Location'));
     }
-    foreach (['programma', 'lidworden', 'contact'] as $section) {
+    foreach (['programma', 'lidworden'] as $section) {
         if ($section !== 'programma') {
             assert_not_contains('pagina=' . $section . '"', http_get('admin/paginas.php')['body']);
         }
@@ -348,7 +348,7 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
             assert_same(page_editor_url($section === 'programma' ? 'programma' : 'home', $section === 'programma' && $query === '' ? '' : $section), http_header($redirect, 'Location'));
         }
     }
-    foreach (['home', 'speltakken', 'verhuur'] as $key) {
+    foreach (['home', 'speltakken', 'verhuur', 'contact'] as $key) {
         $redirect = http_get('admin/vaste_pagina.php?pagina=' . $key);
         assert_status(303, $redirect, 'oud editoradres');
         assert_same(page_editor_url($key), http_header($redirect, 'Location'));
@@ -412,7 +412,7 @@ test('iedere settingsgroep bewaart eigen velden en weigert een ander tabblad', f
         $post['csrf_token'] = 'ongeldig';
         assert_contains('Ongeldige aanvraag', http_post('admin/' . $url, $post)['body']);
     }
-    foreach (['home&tab=hero', 'home&tab=contact'] as $query) {
+    foreach (['home&tab=hero', 'contact&tab=inhoud'] as $query) {
         assert_not_contains('ONBEVOEGD VELD', http_get('admin/pagina_form.php?pagina=' . $query)['body']);
     }
 });
@@ -676,13 +676,13 @@ test('verhuurlocatie valideert insluitlinks en deelt de privacystap met de publi
     try {
         $valid = 'https://www.google.com/maps/embed?pb=!1m0';
         assert_status(302, http_post($url, $form + ['verhuur_map_url' => $valid, 'verhuur_map_active' => '1']), 'afwijkende kaartlocatie opslaan');
-        foreach ([$locationUrl, 'verhuur'] as $page) {
+        foreach ([$locationUrl, 'verhuur', 'contact'] as $page) {
             $body = http_get($page)['body'];
             assert_contains('data-verhuur-map="' . $valid . '"', $body);
             assert_not_contains('<iframe', $body);
         }
         assert_status(302, http_post($url, $form + ['verhuur_map_url' => '50.88, 5.93', 'verhuur_map_active' => '1']), 'OpenStreetMap-locatie opslaan');
-        foreach ([$locationUrl, 'verhuur'] as $page) {
+        foreach ([$locationUrl, 'verhuur', 'contact'] as $page) {
             $body = http_get($page)['body'];
             assert_contains('<iframe src="https://www.openstreetmap.org/export/embed.html?', $body);
             assert_contains('marker=50.88%2C5.93', $body);

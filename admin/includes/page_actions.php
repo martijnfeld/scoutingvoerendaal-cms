@@ -6,13 +6,14 @@ require_once __DIR__ . '/../../includes/header_menu.php';
 function page_header_used(string $key, array $page = [], ?array $lockedRows = null): bool
 {
     $rows = $lockedRows ?? header_menu_rows() ?? header_menu_legacy_rows();
-    $fixed = in_array($key, ['speltakken', 'verhuur'], true);
+    $fixed = in_array($key, ['speltakken', 'verhuur', 'contact'], true);
     $slug = $fixed ? $key : ($page['slug'] ?? '');
     foreach ($rows as $row) {
         if ($key === 'content' && $row['link_type'] === 'page' && (int) $row['page_id'] === (int) $page['id']) {
             return true;
         }
-        if (($fixed && $row['link_type'] === $key) || ($key === 'verhuur' && header_menu_is_verhuur($row))) {
+        if (($fixed && $row['link_type'] === $key) || ($key === 'verhuur' && header_menu_is_fixed_page($row, 'verhuur'))
+            || ($key === 'contact' && header_menu_is_fixed_page($row, 'contact'))) {
             return true;
         }
         if ($row['link_type'] !== 'url') { continue; }
@@ -103,7 +104,7 @@ function page_overview_mutate(string $key, int $id, string $action): void
             if (!$page) { throw new RuntimeException('Pagina niet gevonden.'); }
         }
         $definition = page_editor_definition($key, $page);
-        $publicationKey = in_array($key, ['speltakken', 'verhuur'], true) ? $key . '_page_active' : null;
+        $publicationKey = in_array($key, ['speltakken', 'verhuur', 'contact'], true) ? $key . '_page_active' : null;
         if ($publicationKey !== null) {
             $stmt = db()->prepare('SELECT setting_value FROM settings WHERE setting_key = ? FOR UPDATE');
             $stmt->execute([$publicationKey]);

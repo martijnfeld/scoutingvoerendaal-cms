@@ -170,8 +170,8 @@ Nederlands.
 ## Beheer van pagina's en instellingen
 
 **Inhoud → Pagina's** bevat alle websitepagina's in één overzicht en één editorstructuur.
-Home, Programma, Speltakken en Verhuur zijn vaste pagina’s. Home bevat Hero,
-Kennismaken-strip, Doe mee!, Info-vakjes en Contact. **Inhoud → Pagina’s → Verhuur**
+Home, Programma, Speltakken, Verhuur en Contact zijn vaste pagina’s. Home bevat Hero,
+Kennismaken-strip, Doe mee!, Info-vakjes en een verwijzing naar `/contact`. **Inhoud → Pagina’s → Verhuur**
 beheert de tekst, hoofdfoto, fotogalerij en locatie van `/verhuur`. De galerij gebruikt
 het centrale bestandenbeheer. Ook verborgen foto’s houden hun bestand beschermd.
 De kaart van het clubgebouw opent direct met OpenStreetMap en ondersteunt zoomen en slepen.
@@ -199,7 +199,11 @@ menukoppeling worden gewijzigd of verwijderd.
 Bestaande installaties krijgen via **Systeem → Updates** migratie `0009_header_menu.php`. Die neemt de
 zes vaste links en alle oude `pages.in_menu=1`-koppelingen over, inclusief inactieve pagina's en de
 bestaande relatieve volgorde. De oude vlaggen blijven intact. Tot de migratie is uitgevoerd, gebruikt
-de publieke header een alleen-lezen fallback. Nieuwe installaties hebben direct de zes hoofditems en
-de twee automatische dropdowns. Bestaande headeraanpassingen worden bij herhalen niet overschreven.
+de publieke header een alleen-lezen fallback. Nieuwe installaties hebben vijf hoofditems.
+Contact opent `/contact` en heeft standaard Contact, Verhuur en Declareren in zijn submenu.
+De footer linkt ook naar het declaratieformulier. Bestaande headeraanpassingen worden bij herhalen niet overschreven.
+Contact en Verhuur gebruiken hetzelfde adres, dezelfde kaart en dezelfde bereikbaarheidstekst.
+Migratie `0019_contact_page.php` maakt de bestaande Contact-bestemming zelfstandig en verplaatst
+het standaarditem Verhuur naar het Contact-submenu.
 Migratie `0017_verhuur_page.php` zet bestaande verhuurkoppelingen om met behoud van hun positie.
 Zie [INSTALL.md](INSTALL.md) voor het gebruik en [CLAUDE.md](CLAUDE.md) voor de technische indeling.

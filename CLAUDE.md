@@ -446,7 +446,7 @@ add it to `CHECK_BLOCKED_FILES`/`CHECK_HTACCESS_FILES` or a check function there
 
 **Inhoud → Pagina's** heeft één overzicht (`admin/paginas.php`) en één editor
 (`admin/pagina_form.php`). Er zijn geen afzonderlijke editors of lijsten voor vaste en vrije pagina's.
-Home bevat Hero, Kennismaken-strip, Doe mee!, Info-vakjes en Contact.
+Home bevat Hero, Kennismaken-strip, Doe mee!, Info-vakjes en een verwijzing naar Contact.
 Programma beheert de introductie en voetnoot voor `/programma`. De intro heeft dezelfde opmaak als
 op Speltakken, zonder fade. Migratie 0012 vervangt uitsluitend de oude standaardintro.
 Speltakken beheert de introductie van `/speltakken`; de afzonderlijke groepen blijven bereikbaar via
@@ -455,10 +455,10 @@ Doe mee!; andere secties blijven bewaard en beheerbaar.
 
 `admin/includes/page_definitions.php` is de centrale whitelist voor pagina's, tabbladen en hun
 opslaghandlers. `page_editor_definition()` levert hetzelfde model aan overzicht en editor, inclusief
-publieke URL, editlink en mogelijkheden zoals verwijderen en uitschakelen. Home, Programma, Speltakken en Verhuur hebben
+publieke URL, editlink en mogelijkheden zoals verwijderen en uitschakelen. Home, Programma, Speltakken, Verhuur en Contact hebben
 geen `pages`-record en kunnen niet worden verwijderd. Home en Programma blijven altijd actief;
 Speltakken en Verhuur gebruiken respectievelijk `speltakken_page_active` (0010) en
-`verhuur_page_active` (0017). Records uit `pages` gebruiken dezelfde editor
+`verhuur_page_active` (0017). Contact gebruikt `contact_page_active` (0019). Records uit `pages` gebruiken dezelfde editor
 met hun eigen inhoud, SEO, slug en publicatievelden.
 
 `pagina_form.php` selecteert de pagina en het tabblad, controleert POST/CSRF en rendert één shell en
@@ -495,7 +495,8 @@ verwijzen naar het juiste paginatabblad. Oude Verhuur-links in Home en Instellin
 **Verhuur** gebruikt de bestaande `verhuur_*`-inhoudsinstellingen. Locatie hergebruikt
 `org_straat`, `org_postcode`, `org_plaats` en een geschikte `org_maps_link`.
 Het tabblad Locatie toont het adres en de kaart als voorbeeld en bewerkt alleen
-`verhuur_bereikbaarheid`. Migratie 0018 voegt de oude `verhuur_adres_tekst` hier
+`verhuur_bereikbaarheid` voor beide pagina’s. `includes/clubgebouw_locatie.php` rendert
+het gedeelde locatieblok. Migratie 0018 voegt de oude `verhuur_adres_tekst` hier
 als ge-escapete tekst aan toe. De kaartinstellingen staan onder Organisatie & contact.
 `verhuur_map_active` schakelt de kaart. `verhuur_map_url` accepteert coördinaten voor een direct
 geladen interactieve OpenStreetMap-kaart of een bestaande HTTPS-insluitlink onder
@@ -591,7 +592,7 @@ met dezelfde afmetingen als hover/focus. De server zet deze status bij paginalin
 `page_id`, `link_value`, `dropdown_type`, `volgorde`, `actief` en een unieke nullable `seed_key`.
 Sortering is `volgorde, id`, afzonderlijk per hoofdmenu/submenu. De pagina-editor beheert geen menuvelden
 meer: de legacykolom `pages.in_menu` blijft intact; `pages.volgorde` blijft alleen behouden voor de legacy-fallback en historische migraties.
-Het paginaoverzicht toont eerst Home, Programma, Speltakken en Verhuur, daarna eigen pagina’s alfabetisch.
+Het paginaoverzicht toont eerst Home, Programma, Speltakken, Verhuur en Contact, daarna eigen pagina’s alfabetisch.
 Het overzicht deelt de headerlijststijl en biedt publicatieschakelaars zonder sorteervelden.
 `admin/includes/page_actions.php` blokkeert uitschakelen en verwijderen zolang een headerkoppeling
 bestaat, ook bij verborgen items, submenu’s en eigen URL’s naar die pagina. De pagina-editor
@@ -634,7 +635,12 @@ Programma (`programme`) en Speltakken (`speltakken`). Er worden geen oude pagina
 herseeding, ook als een beheerder alle items heeft verwijderd. Een reeds gevulde configuratie wordt
 nooit aangevuld of overschreven. Bij een fout rolt de gehele dataoverdracht terug; de lege tabel
 mag blijven bestaan en de migratie kan opnieuw via Updates worden uitgevoerd. `sql/install.sql`
-bevat hetzelfde schema, de zes hoofditems en de initialisatiemarkering voor nieuwe installaties.
+bevat hetzelfde schema en de initialisatiemarkering voor nieuwe installaties. Migratie 0019
+zet bestaande contactsectiebestemmingen om naar `/contact` en verplaatst het bestaande
+standaarditem Verhuur naar een geschikt standaarditem Contact. Verse installaties krijgen
+die plaatsing direct. Migratie 0020 voegt Contact en Declareren als submenu-items toe.
+De bestemming `declaratie` en de footer gebruiken dezelfde gevalideerde `declaratie_link`
+uit Organisatie & contact. `#contact` op Home blijft beschikbaar als anker naar de verwijzing.
 
 Zolang de tabel ontbreekt of de initiële dataoverdracht nog niet voltooid is, toont de publieke header alleen-lezen de zes oude links plus actieve
 legacy-menupagina's. Er vindt nooit publieke seeding plaats. Na migratie wordt `in_menu` uitsluitend

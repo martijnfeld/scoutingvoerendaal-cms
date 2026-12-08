@@ -79,7 +79,7 @@ test('homepage heeft geldige JSON-LD van de organisatie', function () {
 test('links naar de homepage gaan naar ./, niet naar index.php', function () {
     $r = http_get('deze-pagina-bestaat-echt-niet');
     assert_not_contains('href="index.php', $r['body']);
-    assert_contains('href="./#contact"', $r['body']);
+    assert_contains('href="contact"', $r['body']);
     assert_same([], http_json_ld_blocks($r['body']), 'geen structured data op de 404-pagina');
 });
 
@@ -286,4 +286,28 @@ test('Verhuur heeft een eigen route, canonical en kaart die pas op verzoek laadt
     $legacy = http_get('verhuur.php');
     assert_status(301, $legacy, 'rechtstreeks PHP-adres');
     assert_matches('~/verhuur$~', http_header($legacy, 'Location'));
+});
+
+test('Contact heeft een eigen pagina en de startpagina verwijst ernaar', function () {
+    $home = http_get('');
+    assert_contains('href="contact">Naar de contactpagina', $home['body']);
+    assert_not_contains('>Postadres</h2>', $home['body']);
+    $contact = http_get('contact');
+    assert_status(200, $contact, 'eigen contactpagina');
+    assert_no_php_errors($contact, 'eigen contactpagina');
+    assert_contains('<h1>Contact</h1>', $contact['body']);
+    assert_matches('~rel="canonical" href="[^"]+/contact"~', $contact['body']);
+    assert_contains('BreadcrumbList', $contact['body']);
+    assert_contains('href="contact" aria-current="page">Contact', $contact['body']);
+    assert_contains('href="verhuur"><span>Verhuur</span>', $contact['body']);
+    assert_contains('href="contact"><span>Contact</span>', $contact['body']);
+    assert_contains('href="https://www.example.org/declareren"><span>Declareren</span>', $contact['body']);
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="UTF-8">' . $contact['body']);
+    $xpath = new DOMXPath($dom);
+    assert_same(0, $xpath->query('//main//a[contains(@href,"declareren")]')->length);
+    assert_same(1, $xpath->query('//footer//a[@href="https://www.example.org/declareren" and text()="Declareren"]')->length);
+    assert_contains('>Clubgebouw</h2>', $contact['body']);
+    assert_contains('data-verhuur-map=', $contact['body']);
+    assert_contains('/contact</loc>', http_get('sitemap.xml')['body']);
 });

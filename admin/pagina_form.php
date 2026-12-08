@@ -17,6 +17,11 @@ if (($_GET['pagina'] ?? '') === 'home' && ($_GET['tab'] ?? '') === 'verhuur') {
     exit;
 }
 
+if (($_GET['pagina'] ?? '') === 'home' && ($_GET['tab'] ?? '') === 'contact') {
+    header('Location: ' . page_editor_url('contact', 'inhoud'), true, 303);
+    exit;
+}
+
 $definitions = page_editor_definitions();
 $pageKey = $_GET['pagina'] ?? 'content';
 $error = '';
@@ -115,7 +120,7 @@ include __DIR__ . '/includes/page_editor_top.php';
 <?php if ($pageKey === 'speltakken'): ?>
 <p>Beheer namen, afbeeldingen en inhoud van individuele groepen via <a href="speltakken.php">Speltakken</a>.</p>
 <?php endif; ?>
-<?php if ($pageKey === 'verhuur' && $activeTab === 'locatie'):
+<?php if (in_array($pageKey, ['verhuur', 'contact'], true) && $activeTab === 'locatie'):
     $location = verhuur_location();
     $mapUrl = $location['embed'];
 ?>
