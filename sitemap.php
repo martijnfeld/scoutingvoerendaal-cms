@@ -15,6 +15,14 @@ $urls = [
     ['loc' => programma_url('', true), 'changefreq' => 'weekly', 'priority' => '0.9'],
 ];
 
+if (contact_page_active()) {
+    $urls[] = ['loc' => contact_url(true), 'changefreq' => 'monthly', 'priority' => '0.8'];
+}
+
+if (verhuur_page_active()) {
+    $urls[] = ['loc' => verhuur_url(true), 'changefreq' => 'monthly', 'priority' => '0.8'];
+}
+
 try {
     $speltakken = get_speltakken(true);
     if (speltakken_page_active()) {

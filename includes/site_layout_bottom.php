@@ -8,9 +8,16 @@
         <?= e(get_setting('org_straat')) ?>, <?= e(get_setting('org_postcode')) ?> <?= e(get_setting('org_plaats')) ?>
       </div>
       <div>
-        <a href="<?= $homeHref ?>#verhuur">Verhuur</a> &middot; <a href="<?= $homeHref ?>#contact">Contact</a>
+        <?php $footerLinks = array_filter([
+            'Verhuur' => verhuur_page_active() ? verhuur_url() : null,
+            'Contact' => contact_page_active() ? contact_url() : null,
+            'Declareren' => declaratie_url(),
+        ]); ?>
+        <?php $separator = ''; foreach ($footerLinks as $label => $url): ?>
+          <?= $separator ?><a href="<?= e($url) ?>"><?= e($label) ?></a>
+        <?php $separator = ' &middot; '; endforeach; ?>
         <?php if ($gaId): ?>
-        &middot; <button type="button" class="link-button" data-cc="show-preferencesModal">Cookie-instellingen</button>
+        <?= $separator ?><button type="button" class="link-button" data-cc="show-preferencesModal">Cookie-instellingen</button>
         <?php endif; ?>
       </div>
     </div>

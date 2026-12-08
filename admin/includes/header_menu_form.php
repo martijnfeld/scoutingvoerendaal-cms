@@ -20,7 +20,7 @@ foreach ($headerItems as $candidate) {
       <div class="mb-3">
         <label for="menu-type" class="form-label">Waar linkt dit item naartoe?</label>
         <select class="form-select" id="menu-type" name="link_type">
-          <?php foreach (HEADER_LINK_TYPES as $key => $label): ?><option value="<?= e($key) ?>"<?= $menuValues['link_type'] === $key ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+          <?php foreach (HEADER_LINK_TYPES as $key => $label): if ($menuValues['link_type'] !== $key && (($key === 'verhuur' && !verhuur_page_active()) || ($key === 'contact' && !contact_page_active()))) { continue; } ?><option value="<?= e($key) ?>"<?= $menuValues['link_type'] === $key ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
         </select>
       </div>
       <div data-header-field="page" class="mb-3">
@@ -37,6 +37,9 @@ foreach ($headerItems as $candidate) {
         </select>
       </div>
       <div data-header-field="programma" class="form-text mb-3">Dit item opent het programma met alle actieve speltakken.</div>
+      <div data-header-field="declaratie" class="form-text mb-3">De link volgt het declaratieformulier uit Organisatie &amp; contact.</div>
+      <div data-header-field="contact" class="form-text mb-3">Dit item opent de pagina Contact.</div>
+      <div data-header-field="verhuur" class="form-text mb-3">Dit item opent de pagina Verhuur.</div>
       <div data-header-field="speltakken" class="form-text mb-3">Dit item opent het overzicht met alle actieve speltakken.</div>
       <div data-header-field="url" class="mb-3">
         <label for="menu-url" class="form-label">Eigen URL</label>

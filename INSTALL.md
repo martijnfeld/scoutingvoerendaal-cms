@@ -62,10 +62,24 @@ Ga naar `https://jouw-domein.nl/admin/` en log in met het zojuist
 aangemaakte account. Vanuit het beheerpaneel kun je:
 
 - **Systeem → Instellingen** — Algemeen, Statistieken & cookies, Organisatie & contact en Footer.
-- **Inhoud → Pagina's** — één lijst met Home, Speltakken en zelf aangemaakte pagina's.
-  Home en Speltakken hebben een vaste URL en kunnen niet worden verwijderd of verplaatst.
-  Programma, Doe mee!, Verhuur en Contact zijn tabbladen binnen Home. Zelf aangemaakte pagina's
-  behouden hun eigen URL, menu- en publicatie-instelling.
+- **Inhoud → Pagina's** — Home, Programma, Speltakken, Verhuur en Contact staan als vaste pagina’s in
+  hetzelfde overzicht als zelf aangemaakte pagina’s. Speltakken, Verhuur en Contact kunnen worden uitgeschakeld
+  nadat alle bijbehorende headerkoppelingen via **Inhoud → Menu** zijn verwijderd, ook verborgen
+  koppelingen en submenu-items.
+- **Inhoud → Pagina’s → Verhuur** — beheer op `/verhuur` de tekst, hoofdfoto en optionele
+  meta-omschrijving onder **Inhoud**. Onder **Fotogalerij** kun je foto’s uploaden of kiezen uit
+  Bestanden, ordenen, verbergen en voorzien van alt-tekst en een onderschrift. Verwijderen uit de
+  galerij laat het bestand beschikbaar in Bestanden. Ook verborgen foto’s en foto’s van een
+  uitgeschakelde pagina houden daar hun bestandsbescherming.
+- **Contact** — beheer de introductie voor `/contact` via **Inhoud → Pagina’s → Contact**.
+  Contact is standaard een hoofdlink met Contact, Verhuur en Declareren in het submenu.
+  De declaratieknoppen volgen de link onder **Organisatie & contact**.
+- **Contact of Verhuur → Locatie** — bewerk **Bereikbaarheid** en bekijk het adres en de kaart ernaast.
+  Het adres, de routelink en de verhuurkaart beheer je via **Systeem → Instellingen → Organisatie & contact**.
+  Voor een afwijkende kaartlocatie gebruik je de HTTPS-URL uit Google Maps via **Delen → Kaart insluiten**.
+  Bezoekers en beheerders laden Google Maps pas met **Kaart laden**. Voor OpenStreetMap geef je coördinaten op als
+  `breedtegraad, lengtegraad`. Bij het bekende clubgebouw in Voerendaal gebruikt de website die kaart
+  standaard. OpenStreetMap opent direct en laadt kaartgegevens bij OpenStreetMap.
 - **Speltakken** — naam, kleur, logo, leeftijden, volgorde, toelichting,
   leiding en de opkomsten-JSON-feed-URL per speltak. Elke actieve speltak
   heeft een eigen pagina op `/speltakken/<naam>` (met leeftijd, tijd,
@@ -173,7 +187,7 @@ Daarbovenop stuurt de website deze eigen gebeurtenissen:
 
 | Gebeurtenis | Wanneer | Parameters |
 |---|---|---|
-| `section_view` | Een onderdeel van de homepage komt in beeld (één keer per bezoek aan de pagina) | `section` (`programma`, `lidworden`, `verhuur`, `contact`) |
+| `section_view` | Een onderdeel met een sectie-ID komt in beeld (één keer per bezoek aan de pagina) | `section` (bijvoorbeeld `lidworden`, `verhuur-contact`, `fotogalerij` of `locatie`) |
 | `contact_click` | Klik op een e-mailadres of telefoonnummer | `contact_type` (`algemeen`, `verhuur` of `overig`), `contact_method` (`email`/`telefoon`), `section` |
 | `cta_click` | Klik op een van de knoppen bovenaan de homepage | `cta_position` (`hero_1`/`hero_2`), `cta_text` |
 | `speltak_select` | Klik op een speltak in de knoppenrij bij Programma | `speltak` |
@@ -181,7 +195,7 @@ Daarbovenop stuurt de website deze eigen gebeurtenissen:
 | `document_download` | Klik op een downloadknop bij een "Doe mee!"-vakje | `document_name`, `card_title` |
 
 Elke gebeurtenis (ook de paginaweergave) krijgt bovendien `page_type`
-(`home`, `programma`, `pagina`, `speltakken`, `speltak` of `niet_gevonden`) en, bij losse
+(`home`, `programma`, `pagina`, `speltakken`, `speltak`, `verhuur` of `niet_gevonden`) en, bij losse
 pagina's en speltakpagina's, `page_slug` mee. Er worden **geen persoonsgegevens** verstuurd: van een e-mailadres of
 telefoonnummer gaat alleen het soort contact mee, niet het adres zelf.
 
@@ -406,6 +420,25 @@ eventuele nieuwe database-/bestandswijzigingen alsnog toe te passen.
 Standaard staat `GITHUB_REPO` in `config.php` nog op een placeholder-waarde;
 zet in `config.local.php` je eigen `owner/repo`-combinatie als je een fork
 van deze repository gebruikt.
+
+### Bestaande installaties met verhuur bijwerken
+
+Migratie `0017_verhuur_page.php` maakt de tabel `verhuur_fotos` en de nieuwe
+pagina- en kaartinstellingen aan. Bestaande teksten en bestanden blijven bewaard.
+Een geldige, aanwezige hoofdfoto uit Bestanden wordt ook de eerste galerijfoto.
+Dezelfde menukoppelingen blijven op hun plek staan en openen voortaan `/verhuur`.
+Oude Home-bladwijzers (`/#verhuur` en `/index.php#verhuur`) gaan met JavaScript
+naar de nieuwe pagina. Ook de oude beheerlinks blijven bruikbaar.
+
+Als een zelf aangemaakte pagina de slug `verhuur` gebruikt, stopt de migratie vóór
+de schemawijziging. Open die pagina via **Inhoud → Pagina’s**, sla hem op met een andere
+slug en kies opnieuw **Alleen migraties uitvoeren**. Controleer na de migratie
+de openbare verhuurpagina en de bestaande menukoppelingen. Migratie
+`0018_verhuur_bereikbaarheid.php` voegt eventuele eerdere aanvullende adrestekst
+samen met het veld **Bereikbaarheid**. Migratie `0019_contact_page.php` zet bestaande
+Contact-sectiebestemmingen om naar de vaste Contactpagina en verplaatst het standaarditem
+Verhuur naar het Contact-submenu. Bij een slugconflict met `contact` geldt dezelfde aanpak.
+Migratie `0020_contact_submenu.php` voegt Contact en Declareren toe aan het standaard Contact-submenu.
 
 ## Beveiliging
 

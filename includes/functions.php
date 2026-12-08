@@ -298,6 +298,16 @@ function speltakken_url(bool $absolute = false): string
     return $absolute ? absolute_url(SPELTAKKEN_PATH) : SPELTAKKEN_PATH;
 }
 
+function contact_url(bool $absolute = false): string
+{
+    return $absolute ? absolute_url('contact') : 'contact';
+}
+
+function contact_page_active(): bool
+{
+    return get_setting('contact_page_active', '1') === '1';
+}
+
 /** URL van de eigen pagina van een speltak: "speltakken/<slug>". */
 function speltak_url(string $slug, bool $absolute = false): string
 {
@@ -411,7 +421,7 @@ function get_page_by_slug(string $slug): ?array
  * map met die naam in de websitemap staat (die gaat in .htaccess voor), of
  * een eigen rewrite-regel (de speltakpagina's, SPELTAKKEN_PATH).
  */
-const PAGE_RESERVED_SLUGS = ['admin', 'api', 'assets', 'backups', 'cron', 'docker', 'docs', 'includes', 'programma', 'speltakken', 'sql', 'tests', 'tools'];
+const PAGE_RESERVED_SLUGS = ['admin', 'api', 'assets', 'backups', 'contact', 'cron', 'docker', 'docs', 'includes', 'programma', 'speltakken', 'sql', 'tests', 'tools', 'verhuur'];
 
 /**
  * URL van een losse pagina: "<slug>" (relatief t.o.v. de websitemap, via
@@ -731,6 +741,32 @@ function get_uploaded_files(array $extensions = []): array
 }
 
 /**
+ * Houd dezelfde upload vast bij het koppelen en fysiek verwijderen.
+ * Een andere aanvraag kan het bestand al hebben verwijderd vóór het slot vrijkomt.
+ */
+function lock_upload_file(string $filename)
+{
+    $path = rtrim(UPLOAD_DIR, '/\\') . DIRECTORY_SEPARATOR . $filename;
+    if (!is_file($path)) {
+        return null;
+    }
+    $file = @fopen($path, 'rb');
+    if ($file === false) {
+        return null;
+    }
+    if (!flock($file, LOCK_EX)) {
+        fclose($file);
+        return null;
+    }
+    clearstatcache(true, $path);
+    if (!is_file($path)) {
+        fclose($file);
+        return null;
+    }
+    return $file;
+}
+
+/**
  * Zoekt uit waar een geüpload bestand wordt gebruikt (voor admin/uploads.php,
  * zodat een bestand dat nog in gebruik is niet verwijderd kan worden).
  *
@@ -793,6 +829,18 @@ function find_upload_usage(string $filename): array
     $stmt->execute(['f' => $urlPath, 'p' => $likePattern]);
     foreach ($stmt->fetchAll() as $row) {
         $used[] = 'Instelling: ' . $row['setting_key'];
+    }
+
+    try {
+        $stmt = db()->prepare('SELECT 1 FROM verhuur_fotos WHERE afbeelding = ? LIMIT 1');
+        $stmt->execute([$filename]);
+        if ($stmt->fetchColumn()) {
+            $used[] = 'Verhuur – Fotogalerij';
+        }
+    } catch (PDOException $exception) {
+        if ($exception->getCode() !== '42S02') {
+            throw $exception;
+        }
     }
 
     return array_values(array_unique($used));
@@ -1151,3 +1199,5 @@ function flash_get(): ?array
 }
 
 require_once __DIR__ . '/vrijwilligers.php';
+
+require_once __DIR__ . '/verhuur.php';

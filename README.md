@@ -7,7 +7,7 @@ geen Composer of npm. Het draait op vrijwel elke gewone shared hosting.
 ## Wat zit erin?
 
 **Publieke website**
-- Een one-pager met hero, programma per speltak, lid worden, verhuur en contact.
+- Een homepage met kennismaken, lid worden en contact, plus vaste pagina’s voor Programma, Speltakken en Verhuur.
 - Losse informatiepagina's (bv. ledeninformatie) op nette adressen zoals `/ledeninfo`, eventueel in
   het centrale headermenu via Inhoud → Menu.
 - Een eigen pagina per speltak (`/speltakken/welpen`) met logo, leeftijd, opkomsttijd, eigen tekst en
@@ -170,22 +170,27 @@ Nederlands.
 ## Beheer van pagina's en instellingen
 
 **Inhoud → Pagina's** bevat alle websitepagina's in één overzicht en één editorstructuur.
-Home en Speltakken kunnen niet worden verwijderd of verplaatst. De onderdelen Programma, Doe mee!,
-Verhuur en Contact staan als tabbladen onder Home, samen met Hero, Kennismaken-strip en Info-vakjes.
+Home, Programma, Speltakken, Verhuur en Contact zijn vaste pagina’s. Home bevat Hero,
+Kennismaken-strip, Doe mee!, Info-vakjes en een verwijzing naar `/contact`. **Inhoud → Pagina’s → Verhuur**
+beheert de tekst, hoofdfoto, fotogalerij en locatie van `/verhuur`. De galerij gebruikt
+het centrale bestandenbeheer. Ook verborgen foto’s houden hun bestand beschermd.
+De kaart van het clubgebouw opent direct met OpenStreetMap en ondersteunt zoomen en slepen.
+Bij gebruik van Google Maps laadt de kaart na een klik op **Kaart laden**. Verhuur kan uit nadat de menukoppelingen zijn verwijderd.
+De inhoud blijft bewerkbaar. Oude bladwijzers naar `/#verhuur` werken via Home.
 Alleen info-vakjes met sectie `lidworden` verschijnen bij Doe mee! op de homepage; andere secties
 blijven bewaard en beheerbaar.
 
-**Systeem → Instellingen** bevat Algemeen, Statistieken & cookies, Organisatie & contact, Footer en **Header**.
-Via Header beheer je hoofditems en handmatige submenu's: menutekst, bestemming, zichtbaarheid,
+**Systeem → Instellingen** bevat Algemeen, Statistieken & cookies, Organisatie & contact en Footer.
+Via **Inhoud → Menu** beheer je hoofditems en handmatige submenu's: menutekst, bestemming, zichtbaarheid,
 volgorde en dropdowns. Het overzicht groepeert submenu’s onder hun hoofditem en toont de actuele
 automatische lijsten per item. Toevoegen en bewerken gebeurt in een afzonderlijk, stapsgewijs ingedeeld
 formulier. Hoofditems voeg je toe via Menu-item toevoegen; submenu-items via Submenu-item toevoegen
 bij het hoofditem. Nieuwe items komen achteraan en sorteer je met de pijlen in het overzicht.
-Een zichtbaarheidsschakelaar en afwijkende kleur maken verborgen items herkenbaar. Bestemmingen zijn bestaande pagina's, homepage-secties, het speltakkenoverzicht
+Een zichtbaarheidsschakelaar en afwijkende kleur maken verborgen items herkenbaar. Bestemmingen zijn bestaande pagina's, homepage-secties, Programma, het speltakkenoverzicht, Verhuur
 of veilige eigen URL's. Paginavolgorde en headervolgorde zijn onafhankelijk. Nieuwe pagina's verschijnen
 pas in de header nadat je ze hier expliciet toevoegt.
 
-Programma toont standaard automatisch de actieve speltakken met links naar hun programma op Home;
+Programma toont standaard automatisch de actieve speltakken met links naar hun programma op `/programma`;
 Speltakken toont dezelfde actuele groepen met links naar hun eigen pagina. Naam, slug, activatie en
 volgorde blijven onder Speltakken beheerd. Handmatige dropdowns ondersteunen één submenuniveau.
 Een gekoppelde inactieve pagina wordt niet getoond; voor verwijderen van de pagina moet eerst de
@@ -194,6 +199,11 @@ menukoppeling worden gewijzigd of verwijderd.
 Bestaande installaties krijgen via **Systeem → Updates** migratie `0009_header_menu.php`. Die neemt de
 zes vaste links en alle oude `pages.in_menu=1`-koppelingen over, inclusief inactieve pagina's en de
 bestaande relatieve volgorde. De oude vlaggen blijven intact. Tot de migratie is uitgevoerd, gebruikt
-de publieke header een alleen-lezen fallback. Nieuwe installaties hebben direct de zes hoofditems en
-de twee automatische dropdowns. Bestaande headeraanpassingen worden bij herhalen niet overschreven.
+de publieke header een alleen-lezen fallback. Nieuwe installaties hebben vijf hoofditems.
+Contact opent `/contact` en heeft standaard Contact, Verhuur en Declareren in zijn submenu.
+De footer linkt ook naar het declaratieformulier. Bestaande headeraanpassingen worden bij herhalen niet overschreven.
+Contact en Verhuur gebruiken hetzelfde adres, dezelfde kaart en dezelfde bereikbaarheidstekst.
+Migratie `0019_contact_page.php` maakt de bestaande Contact-bestemming zelfstandig en verplaatst
+het standaarditem Verhuur naar het Contact-submenu.
+Migratie `0017_verhuur_page.php` zet bestaande verhuurkoppelingen om met behoud van hun positie.
 Zie [INSTALL.md](INSTALL.md) voor het gebruik en [CLAUDE.md](CLAUDE.md) voor de technische indeling.

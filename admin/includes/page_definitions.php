@@ -11,8 +11,6 @@ function page_editor_definitions(): array
                 'kennismaken' => ['label' => 'Kennismaken-strip', 'handler' => 'settings'],
                 'lidworden' => ['label' => 'Doe mee!', 'handler' => 'settings'],
                 'info_cards' => ['label' => 'Info-vakjes', 'handler' => 'info_cards'],
-                'verhuur' => ['label' => 'Verhuur', 'handler' => 'settings'],
-                'contact' => ['label' => 'Contact', 'handler' => 'settings'],
             ],
         ],
         'programma' => [
@@ -24,6 +22,23 @@ function page_editor_definitions(): array
             'titel' => 'Speltakken', 'slug' => 'speltakken', 'actief' => 1,
             'public_url' => '../speltakken', 'can_delete' => false, 'can_toggle' => true,
             'tabs' => ['speltakken' => ['label' => 'Speltakken', 'handler' => 'settings']],
+        ],
+        'verhuur' => [
+            'titel' => 'Verhuur', 'slug' => 'verhuur', 'actief' => 1,
+            'public_url' => '../' . verhuur_url(), 'can_delete' => false, 'can_toggle' => true,
+            'tabs' => [
+                'inhoud' => ['label' => 'Inhoud', 'handler' => 'settings', 'group' => 'verhuur'],
+                'fotogalerij' => ['label' => 'Fotogalerij', 'handler' => 'verhuur_fotos'],
+                'locatie' => ['label' => 'Locatie', 'handler' => 'settings', 'group' => 'verhuur_locatie'],
+            ],
+        ],
+        'contact' => [
+            'titel' => 'Contact', 'slug' => 'contact', 'actief' => 1,
+            'public_url' => '../' . contact_url(), 'can_delete' => false, 'can_toggle' => true,
+            'tabs' => [
+                'inhoud' => ['label' => 'Inhoud', 'handler' => 'settings', 'group' => 'contact'],
+                'locatie' => ['label' => 'Locatie', 'handler' => 'settings', 'group' => 'verhuur_locatie'],
+            ],
         ],
         'content' => [
             'titel' => 'Nieuwe pagina', 'slug' => '', 'actief' => 1,
@@ -63,6 +78,12 @@ function page_editor_definition(string $key, array $record = []): array
     if ($key === 'speltakken') {
         $definition['actief'] = speltakken_page_active() ? 1 : 0;
     }
+    if ($key === 'verhuur') {
+        $definition['actief'] = verhuur_page_active() ? 1 : 0;
+    }
+    if ($key === 'contact') {
+        $definition['actief'] = contact_page_active() ? 1 : 0;
+    }
     $definition['edit_url'] = page_editor_url($key, '', $definition['id'] ?? 0);
     return $definition;
 }
@@ -85,7 +106,7 @@ function page_editor_navigation(array $definition, string $activeTab): array
 {
     $navigation = [
         'public_url' => $definition['actief'] ? $definition['public_url'] : null,
-        'unavailable_text' => $definition['id'] ? 'Deze pagina is niet gepubliceerd.' : 'Sla de pagina eerst op om deze te bekijken.',
+        'unavailable_text' => $definition['public_url'] ? 'Deze pagina is niet gepubliceerd.' : 'Sla de pagina eerst op om deze te bekijken.',
         'active_tab' => $activeTab, 'tabs' => [],
     ];
     foreach ($definition['tabs'] as $tab => $config) {
@@ -100,8 +121,11 @@ function page_editor_navigation(array $definition, string $activeTab): array
 /** Oude instellingentabbladen krijgen hun bestemming uit hetzelfde paginaschema. */
 function legacy_settings_url(string $tab): ?string
 {
+    if (in_array($tab, ['verhuur', 'contact'], true)) {
+        return page_editor_url($tab, 'inhoud');
+    }
     foreach (page_editor_definitions() as $key => $definition) {
-        if (isset($definition['tabs'][$tab]) && $definition['tabs'][$tab]['handler'] !== 'page_record') {
+        if (!in_array($key, ['verhuur', 'contact'], true) && isset($definition['tabs'][$tab]) && $definition['tabs'][$tab]['handler'] !== 'page_record') {
             return page_editor_url($key, $tab);
         }
     }
@@ -111,7 +135,13 @@ function legacy_settings_url(string $tab): ?string
 /** Alleen gebruikt door de oude URL; secties horen voortaan bij Home. */
 function legacy_page_editor_url(string $page, $tab = null): ?string
 {
-    if (in_array($page, ['lidworden', 'verhuur', 'contact'], true)) {
+    if (($page === 'home' || $page === 'verhuur') && $tab === 'verhuur') {
+        return page_editor_url('verhuur', 'inhoud');
+    }
+    if (($page === 'home' || $page === 'contact') && $tab === 'contact') {
+        return page_editor_url('contact', 'inhoud');
+    }
+    if ($page === 'lidworden') {
         return $tab === null || $tab === $page ? page_editor_url('home', $page) : null;
     }
     $definitions = page_editor_definitions();

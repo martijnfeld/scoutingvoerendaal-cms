@@ -1,8 +1,8 @@
 <?php
 /** Centrale navigatie: alleen ophalen en resolveren, nooit seeden tijdens een paginaverzoek. */
-const HEADER_LINK_TYPES = ['section' => 'Homepage-sectie', 'page' => 'Pagina', 'programma' => 'Programmapagina', 'speltakken' => 'Speltakkenoverzicht', 'url' => 'Eigen URL'];
+const HEADER_LINK_TYPES = ['section' => 'Homepage-sectie', 'page' => 'Pagina', 'programma' => 'Programmapagina', 'speltakken' => 'Speltakkenoverzicht', 'verhuur' => 'Verhuurpagina', 'contact' => 'Contactpagina', 'declaratie' => 'Declaratieformulier', 'url' => 'Eigen URL'];
 const HEADER_DROPDOWN_TYPES = ['none' => 'Geen dropdown', 'manual' => 'Handmatig submenu', 'programme' => 'Automatisch programma per speltak', 'speltakken' => 'Automatisch speltakpagina’s'];
-const HEADER_SECTIONS = ['top' => 'Home', 'programma' => 'Programma', 'lidworden' => 'Lid worden', 'verhuur' => 'Verhuur', 'contact' => 'Contact'];
+const HEADER_SECTIONS = ['top' => 'Home', 'programma' => 'Programma', 'lidworden' => 'Lid worden', 'contact' => 'Contact'];
 
 /** Vaste SVG-iconen voor de header en het menuoverzicht, zonder externe iconfont. */
 function header_menu_icon(string $name): string
@@ -78,9 +78,65 @@ function header_menu_safe_url(string $url): bool
         && strpos($url, '..') === false && strpos($url, ':') === false;
 }
 
+function declaratie_url(): ?string
+{
+    $url = trim(get_setting('declaratie_link'));
+    if (!header_menu_safe_url($url) || preg_match('~^(?:mailto:|tel:|#)~i', $url)) {
+        return null;
+    }
+    return strpos($url, '/') === 0 ? './' . ltrim($url, '/') : $url;
+}
+
+function header_menu_is_fixed_page(array $item, string $slug): bool
+{
+    if ($item['link_type'] === $slug || ($slug === 'verhuur' && $item['link_type'] === 'section' && $item['link_value'] === $slug)) {
+        return true;
+    }
+    if ($item['link_type'] !== 'url') {
+        return false;
+    }
+    $url = $item['link_value'];
+    $path = rawurldecode((string) parse_url($url, PHP_URL_PATH));
+    $legacy = $slug === 'verhuur' && parse_url($url, PHP_URL_FRAGMENT) === $slug;
+    if (!$legacy && !preg_match('~(?:^|/)' . preg_quote($slug, '~') . '(?:\.php)?/?$~D', $path)) {
+        return false;
+    }
+    $site = get_setting('site_url');
+    if ($legacy && (verhuur_legacy_href($url, $site) || in_array($url, ['/#verhuur', '/index.php#verhuur'], true))) {
+        return true;
+    }
+    $base = rtrim($site, '/') . '/';
+    if ($site !== '' && strpos($url, $base) === 0) {
+        $path = rawurldecode((string) parse_url(substr($url, strlen($base)), PHP_URL_PATH));
+    } elseif (preg_match('~^(?:[a-z][a-z0-9+.-]*:|//)~i', $url)) {
+        return false;
+    }
+    $sitePath = rtrim((string) parse_url($site, PHP_URL_PATH), '/');
+    if ($sitePath !== '' && strpos($path, $sitePath . '/') === 0) {
+        $path = substr($path, strlen($sitePath));
+    }
+    $path = trim(preg_replace('~^(?:\./|/)+~', '', $path), '/');
+    return $path === $slug || $path === $slug . '.php';
+}
+
 function header_menu_url(array $item, string $homeHref): ?string
 {
+    if (header_menu_is_fixed_page($item, 'verhuur')) {
+        if (!verhuur_page_active()) {
+            return null;
+        }
+        if ($item['link_type'] !== 'url' || parse_url($item['link_value'], PHP_URL_FRAGMENT) === 'verhuur') {
+            return verhuur_url();
+        }
+    }
+    if (header_menu_is_fixed_page($item, 'contact') && !contact_page_active()) {
+        return null;
+    }
     switch ($item['link_type']) {
+        case 'declaratie':
+            return declaratie_url();
+        case 'contact':
+            return contact_url();
         case 'programma':
             return programma_url();
         case 'section':
@@ -104,6 +160,10 @@ function header_menu_legacy_rows(): array
 {
     $rows = [];
     foreach (HEADER_SECTIONS as $section => $label) {
+        if ($section === 'contact') {
+            $rows[] = ['id' => -98, 'parent_id' => null, 'label' => 'Verhuur',
+                'link_type' => 'verhuur', 'link_value' => '', 'dropdown_type' => 'none', 'actief' => 1];
+        }
         $rows[] = ['id' => -count($rows) - 1, 'parent_id' => null, 'label' => $label,
             'link_type' => 'section', 'link_value' => $section, 'dropdown_type' => 'none', 'actief' => 1];
         if ($section === 'programma') {
@@ -136,6 +196,8 @@ function header_menu_tree(string $homeHref, string $currentPageSlug = '', string
         }
         $row['url'] = $url;
         $row['active'] = ($row['link_type'] === 'page' && $currentPageSlug !== '' && $currentPageSlug === ($row['page_slug'] ?? ''))
+            || ($activeNav === 'verhuur' && header_menu_is_fixed_page($row, 'verhuur'))
+            || ($activeNav === 'contact' && header_menu_is_fixed_page($row, 'contact'))
             || ($row['link_type'] === 'speltakken' && $activeNav === 'speltakken')
             || ($activeNav === 'programma' && ($row['link_type'] === 'programma'
                 || ($row['link_type'] === 'section' && $row['link_value'] === 'programma')));
@@ -148,7 +210,9 @@ function header_menu_tree(string $homeHref, string $currentPageSlug = '', string
                 $childUrl = header_menu_url($child, $homeHref);
                 if ($childUrl !== null) {
                     $row['children'][] = ['label' => $child['label'], 'url' => $childUrl];
-                    if ($child['link_type'] === 'page' && $currentPageSlug !== '' && ($child['page_slug'] ?? '') === $currentPageSlug) {
+                    if (($child['link_type'] === 'page' && $currentPageSlug !== '' && ($child['page_slug'] ?? '') === $currentPageSlug)
+                        || ($activeNav === 'verhuur' && header_menu_is_fixed_page($child, 'verhuur'))
+                        || ($activeNav === 'contact' && header_menu_is_fixed_page($child, 'contact'))) {
                         $row['active'] = true;
                     }
                 }
@@ -223,8 +287,17 @@ function header_menu_validate(array $input, array $rows, int $id): array
         if ($item['link_type'] === 'url' && !header_menu_safe_url($item['link_value'])) {
             throw new RuntimeException('Gebruik een veilige http(s)-, mailto- of tel-URL, of een relatief pad binnen deze website.');
         }
-        if (in_array($item['link_type'], ['programma', 'speltakken'], true)) {
+        if (in_array($item['link_type'], ['programma', 'speltakken', 'verhuur', 'contact', 'declaratie'], true)) {
             $item['link_value'] = '';
+        }
+    }
+    $fixedPage = header_menu_is_fixed_page($item, 'verhuur') ? 'verhuur' : (header_menu_is_fixed_page($item, 'contact') ? 'contact' : null);
+    if ($fixedPage !== null) {
+        $stmt = db()->prepare('SELECT setting_value FROM settings WHERE setting_key = ? FOR UPDATE');
+        $stmt->execute([$fixedPage . '_page_active']);
+        $published = $stmt->fetchColumn();
+        if ($published !== false && $published !== '1') {
+            throw new RuntimeException('Schakel de pagina ' . ucfirst($fixedPage) . ' eerst in via Inhoud → Pagina’s.');
         }
     }
     return $item;

@@ -6,12 +6,14 @@ require_once __DIR__ . '/../../includes/header_menu.php';
 function page_header_used(string $key, array $page = [], ?array $lockedRows = null): bool
 {
     $rows = $lockedRows ?? header_menu_rows() ?? header_menu_legacy_rows();
-    $slug = $key === 'speltakken' ? 'speltakken' : ($page['slug'] ?? '');
+    $fixed = in_array($key, ['speltakken', 'verhuur', 'contact'], true);
+    $slug = $fixed ? $key : ($page['slug'] ?? '');
     foreach ($rows as $row) {
         if ($key === 'content' && $row['link_type'] === 'page' && (int) $row['page_id'] === (int) $page['id']) {
             return true;
         }
-        if ($key === 'speltakken' && $row['link_type'] === 'speltakken') {
+        if (($fixed && $row['link_type'] === $key) || ($key === 'verhuur' && header_menu_is_fixed_page($row, 'verhuur'))
+            || ($key === 'contact' && header_menu_is_fixed_page($row, 'contact'))) {
             return true;
         }
         if ($row['link_type'] !== 'url') { continue; }
@@ -24,7 +26,7 @@ function page_header_used(string $key, array $page = [], ?array $lockedRows = nu
         $path = rawurldecode((string) parse_url($url, PHP_URL_PATH));
         $path = trim(preg_replace('#^(?:\./|/)+#', '', $path), '/');
         if ($path === $slug) { return true; }
-        if ($key === 'speltakken' && $path === 'speltakken.php') { return true; }
+        if ($fixed && $path === $key . '.php') { return true; }
         if ($key === 'content' && $path === 'pagina.php') {
             parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
             if (($query['slug'] ?? null) === $slug) { return true; }
@@ -102,8 +104,10 @@ function page_overview_mutate(string $key, int $id, string $action): void
             if (!$page) { throw new RuntimeException('Pagina niet gevonden.'); }
         }
         $definition = page_editor_definition($key, $page);
-        if ($key === 'speltakken') {
-            $stmt = db()->query("SELECT setting_value FROM settings WHERE setting_key = 'speltakken_page_active' FOR UPDATE");
+        $publicationKey = in_array($key, ['speltakken', 'verhuur', 'contact'], true) ? $key . '_page_active' : null;
+        if ($publicationKey !== null) {
+            $stmt = db()->prepare('SELECT setting_value FROM settings WHERE setting_key = ? FOR UPDATE');
+            $stmt->execute([$publicationKey]);
             $value = $stmt->fetchColumn();
             $definition['actief'] = $value === false || $value === '1';
         }
@@ -118,8 +122,8 @@ function page_overview_mutate(string $key, int $id, string $action): void
             if (!$active && page_header_used($key, $page, $headerRows)) {
                 throw new RuntimeException('Deze pagina wordt gebruikt in de header. Verwijder eerst de navigatiekoppelingen via Inhoud → Menu.');
             }
-            if ($key === 'speltakken') {
-                set_setting('speltakken_page_active', $active ? '1' : '0');
+            if ($publicationKey !== null) {
+                set_setting($publicationKey, $active ? '1' : '0');
             } else {
                 db()->prepare('UPDATE pages SET actief = ? WHERE id = ?')->execute([$active ? 1 : 0, $id]);
             }

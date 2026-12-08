@@ -7,7 +7,7 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_verify()) {
     $action = $_POST['action'] ?? '';
-    $filename = basename((string) ($_POST['filename'] ?? ''));
+    $filename = is_string($_POST['filename'] ?? null) ? basename($_POST['filename']) : '';
 
     // Verborgen bestanden (zoals .htaccess, die het uitvoeren van scripts in
     // de uploadmap blokkeert) mogen nooit via dit formulier verwijderd worden.
@@ -18,14 +18,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_verify()) {
     }
 
     if ($action === 'delete') {
-        $usage = find_upload_usage($filename);
         $path = rtrim(UPLOAD_DIR, '/\\') . DIRECTORY_SEPARATOR . $filename;
-        if ($usage) {
-            flash_set('error', 'Bestand "' . $filename . '" is nog in gebruik (' . implode(', ', $usage) . ') en is niet verwijderd. Koppel het eerst los.');
-        } elseif (is_file($path)) {
-            @unlink($path);
-            audit_log('delete', 'upload', null, 'Bestand "' . $filename . '" verwijderd');
-            flash_set('success', 'Bestand verwijderd.');
+        $file = lock_upload_file($filename);
+        if ($file === null) {
+            flash_set('error', 'Het bestand kon niet worden geopend voor verwijdering.');
+        } else {
+            try {
+                $usage = find_upload_usage($filename);
+                if ($usage) {
+                    flash_set('error', 'Bestand "' . $filename . '" is nog in gebruik (' . implode(', ', $usage) . ') en is niet verwijderd. Koppel het eerst los.');
+                } elseif (@unlink($path)) {
+                    audit_log('delete', 'upload', null, 'Bestand "' . $filename . '" verwijderd');
+                    flash_set('success', 'Bestand verwijderd.');
+                } else {
+                    flash_set('error', 'Het bestand kon niet worden verwijderd.');
+                }
+            } finally {
+                fclose($file);
+            }
         }
         header('Location: uploads.php');
         exit;

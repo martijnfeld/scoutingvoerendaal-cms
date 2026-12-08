@@ -38,7 +38,7 @@ function save_settings_group(array $group, string $tab, string $redirect): strin
             foreach ($values as $key => $value) {
                 set_setting($key, $value);
             }
-            audit_log('settings', 'instelling', null, 'Instellingen opgeslagen (tab "' . $tab . '")');
+            audit_log('settings', 'instelling', null, ($group['audit_label'] ?? 'Instellingen opgeslagen (tab "' . $tab . '")'));
             db()->commit();
         } catch (Throwable $exception) {
             db()->rollBack();
