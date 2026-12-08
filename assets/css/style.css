@@ -84,8 +84,8 @@ header nav a.active{color:var(--green); background:var(--light);}
 }
 
 /* Dropdowns blijven binnen de bestaande header en mobiele navigatie. */
-.header-menu{flex-wrap:wrap; justify-content:flex-end;}
-.header-menu-item{position:relative; min-width:0; max-width:100%;}
+.header-menu{position:relative; flex-wrap:wrap; justify-content:flex-end;}
+.header-menu-item{min-width:0; max-width:100%;}
 .header-menu-link{display:flex; align-items:center; border-radius:6px; transition:background-color .15s ease;}
 .header-menu-link:hover,.header-menu-link:focus-within,.header-menu-link.is-active{background:var(--light); color:var(--green);}
 #mainNav .header-main-link{min-width:0; min-height:44px; display:flex; align-items:center; overflow-wrap:anywhere; background:transparent;}
