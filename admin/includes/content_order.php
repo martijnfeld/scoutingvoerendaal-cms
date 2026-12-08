@@ -11,6 +11,10 @@ function content_order_config(): array
             'entity' => 'info_card', 'label' => 'Info-vakje', 'scope' => ['sectie'],
             'name' => function (array $record): string { return (string) $record['titel']; },
         ],
+        'verhuur_fotos' => [
+            'entity' => 'verhuur_foto', 'label' => 'Verhuurfoto', 'scope' => [],
+            'name' => function (array $record): string { return $record['afbeelding']; },
+        ],
         'vrijwilliger_rollen' => [
             'entity' => 'vrijwilliger_rol', 'label' => 'Vrijwilliger', 'scope' => ['speltak_id', 'groep_id'],
             'name' => function (array $record): string {

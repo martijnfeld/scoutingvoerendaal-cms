@@ -1,13 +1,13 @@
 (function(){
   // Het programma stond vroeger op de homepage: oude bladwijzers en links
-  // (/#programma, /#sk-<slug>) gaan door naar de programmapagina.
-  function redirectLegacyProgrammaHash(){
-    var m = /^#(programma|sk-[a-z0-9-]+)$/.exec(window.location.hash);
+  // voor Programma en Verhuur gaan door naar hun eigen pagina.
+  function redirectLegacyHomeHash(){
+    var m = /^#(programma|verhuur|sk-[a-z0-9-]+)$/.exec(window.location.hash);
     if (!m || document.getElementById(m[1]) || !document.querySelector('section.hero#top')) return;
-    window.location.replace('programma' + (m[1] === 'programma' ? '' : '#' + m[1]));
+    window.location.replace(m[1].indexOf('sk-') === 0 ? 'programma#' + m[1] : m[1]);
   }
-  redirectLegacyProgrammaHash();
-  window.addEventListener('hashchange', redirectLegacyProgrammaHash);
+  redirectLegacyHomeHash();
+  window.addEventListener('hashchange', redirectLegacyHomeHash);
 
   var toggle = document.getElementById('navToggle');
   var nav = document.getElementById('mainNav');
@@ -179,7 +179,7 @@
   }
 
   var revealEls = Array.prototype.slice.call(document.querySelectorAll(
-    '.section-title, .section-sub, .feature-card, .info-card, .contact-card, .verhuur-grid > div'
+    '.section-title, .section-sub, .feature-card, .info-card, .contact-card'
   ));
   if(revealEls.length){
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -136,6 +136,20 @@ CREATE TABLE IF NOT EXISTS pages (
     UNIQUE KEY uniq_slug (slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS verhuur_fotos (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    afbeelding VARCHAR(255) NOT NULL,
+    alt_tekst VARCHAR(255) NOT NULL DEFAULT '',
+    onderschrift VARCHAR(255) NOT NULL DEFAULT '',
+    volgorde INT NOT NULL DEFAULT 0,
+    actief TINYINT(1) NOT NULL DEFAULT 1,
+    aangemaakt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    bijgewerkt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_verhuur_order (volgorde, id),
+    KEY idx_verhuur_afbeelding (afbeelding)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Centrale headernavigatie; paginakoppelingen blokkeren het verwijderen van pagina's.
 CREATE TABLE IF NOT EXISTS header_menu_items (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -161,7 +175,7 @@ INSERT IGNORE INTO header_menu_items (label, link_type, link_value, dropdown_typ
 ('Programma', 'programma', '', 'programme', 2, 'programma'),
 ('Speltakken', 'speltakken', '', 'speltakken', 3, 'speltakken'),
 ('Lid worden', 'section', 'lidworden', 'none', 4, 'lidworden'),
-('Verhuur', 'section', 'verhuur', 'none', 5, 'verhuur'),
+('Verhuur', 'verhuur', '', 'none', 5, 'verhuur'),
 ('Contact', 'section', 'contact', 'none', 6, 'contact');
 INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('header_menu_initialized', '1');
 
@@ -346,7 +360,7 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('feature3_image', ''),
     ('feature3_alt', 'Bevers buiten'),
     ('feature3_title', 'Snel naar'),
-    ('feature3_text', 'Direct naar het programma, contactgegevens of informatie over verhuur van ons clubgebouw.<br><a href="programma">Programma</a> &middot; <a href="#contact">Contact</a> &middot; <a href="#verhuur">Verhuur</a>'),
+    ('feature3_text', 'Direct naar het programma, contactgegevens of informatie over verhuur van ons clubgebouw.<br><a href="programma">Programma</a> &middot; <a href="#contact">Contact</a> &middot; <a href="verhuur">Verhuur</a>'),
 
     ('programma_intro', 'Bekijk het actuele programma per speltak.'),
     ('programma_footer_note', 'Het programma is ook te zien in de Scouting-app.'),
@@ -357,10 +371,15 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('lidworden_tekst_1', 'Scouting staat voor uitdaging! Scouting biedt leuke en spannende activiteiten waarmee meiden en jongens worden uitgedaagd zich persoonlijk te ontwikkelen. Al vanaf 5 jaar ben je welkom bij Scouting, waar je iedere week weer uitdagende activiteiten doet. Bij Scouting Voorbeeld willen we kinderen en jongeren iedere week een uitdagend spelaanbod bieden. Lid worden? <a href="#inschrijven">Klik hier</a> voor meer informatie!'),
     ('lidworden_tekst_2', 'Bij scouting worden de leden onderverdeeld in speltakken. Dit zijn groepen gebaseerd op de leeftijd van de kinderen. De jongste groep heet de bevers, daarna komen de welpen, vervolgens de scouts, de explorers en de roverscouts. Afhankelijk van je speltak ben je bezig met andere activiteiten. De leeftijden per speltak zie je hier onder. Bekijk ook eens het <a href="programma">programma</a> van de verschillende speltakken.'),
 
+    ('verhuur_page_active', '1'),
+    ('verhuur_map_active', '1'),
+    ('verhuur_map_url', ''),
+    ('verhuur_meta_omschrijving', ''),
+    ('verhuur_bereikbaarheid', '<p>Ca. 10 minuten lopen vanaf het station.</p>'),
+    ('verhuur_migrated', '1'),
     ('verhuur_intro', 'Ons clubgebouw in Voorbeeldstad is te huur voor scoutingverenigingen en andere jeugdgroepen.'),
     ('verhuur_photo', ''),
     ('verhuur_voorzieningen', '<ul><li>Grote zaal voor max. 25 personen</li><li>Slaap-/activiteitenzaal (15 x 6,5 meter)</li><li>Keuken/stafkamer met complete kookapparatuur</li><li>2 reguliere toiletten + 1 rolstoeltoegankelijk toilet</li><li>Douche en wasgelegenheid (4 kranen)</li><li>Verlichte overkapping en grasveld (tenten toegestaan)</li><li>WiFi en parkeergelegenheid</li></ul>'),
-    ('verhuur_adres_tekst', 'Adres: Voorbeeldstraat 1, Voorbeeldstad – ca. 10 minuten lopen vanaf het station.'),
     ('verhuur_voorwaarden', '<ul><li>Verhuur vanaf 2 nachten, uitsluitend in de zomervakantie</li><li>Alleen aan scoutingverenigingen en andere jeugdgroepen</li><li>Niet beschikbaar voor feesten; alcoholgebruik niet toegestaan</li><li>Incidentele verhuur (dagdeel) op aanvraag mogelijk</li></ul>'),
     ('verhuur_contact_tekst', 'Interesse of vragen over beschikbaarheid?'),
     ('verhuur_email', 'verhuur@example.org'),

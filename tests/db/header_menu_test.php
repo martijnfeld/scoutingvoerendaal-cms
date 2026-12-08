@@ -25,7 +25,7 @@ function menu_by_label(string $label): array
 test('verse installatie heeft zes hoofditems en actuele automatische dropdowns', function () {
     $tree = header_menu_tree('');
     assert_same(['Home', 'Programma', 'Speltakken', 'Lid worden', 'Verhuur', 'Contact'], array_column($tree, 'label'));
-    assert_same(['#top', 'programma', 'speltakken', '#lidworden', '#verhuur', '#contact'], array_column($tree, 'url'));
+    assert_same(['#top', 'programma', 'speltakken', '#lidworden', 'verhuur', '#contact'], array_column($tree, 'url'));
     assert_same(array_column(get_speltakken(true), 'naam'), array_column($tree[1]['children'], 'label'));
     assert_same(array_map(function ($sp) { return 'programma#sk-' . $sp['slug']; }, get_speltakken(true)), array_column($tree[1]['children'], 'url'));
     assert_same(array_map(function ($sp) { return speltak_url($sp['slug']); }, get_speltakken(true)), array_column($tree[2]['children'], 'url'));

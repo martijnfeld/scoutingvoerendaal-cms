@@ -57,6 +57,10 @@ ServerSignature Off
     RewriteCond %{THE_REQUEST} ^[A-Z]+\s(/(?:[^?\s]*/)?)programma\.php[\s?]
     RewriteRule ^programma\.php$ %1programma [R=301,L]
 
+    RewriteRule ^verhuur/?$ verhuur.php [L,QSA]
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s(/(?:[^?\s]*/)?)verhuur\.php[\s?]
+    RewriteRule ^verhuur\.php$ %1verhuur [R=301,L]
+
     # Speltakken: /speltakken (overzicht) en /speltakken/<slug> (eigen
     # pagina per speltak). Vóór de regel voor losse pagina's; "speltakken"
     # staat daarom ook in PAGE_RESERVED_SLUGS.

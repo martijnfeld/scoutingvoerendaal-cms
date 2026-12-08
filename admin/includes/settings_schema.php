@@ -45,6 +45,9 @@ function settings_schema(): array
                 'org_plaats' => ['label' => 'Plaats', 'type' => 'text'],
                 'org_land' => ['label' => 'Landcode', 'type' => 'text', 'hint' => 'Bijvoorbeeld NL'],
                 'org_maps_link' => ['label' => 'Google Maps link', 'type' => 'text'],
+                'verhuur_map_active' => ['label' => 'Kaart op Verhuur tonen', 'type' => 'checkbox', 'default' => '1'],
+                'verhuur_map_url' => ['label' => 'Kaartlocatie voor Verhuur', 'type' => 'text',
+                    'normalize' => 'verhuur_map_normalize', 'hint' => 'Optioneel. Vul breedtegraad en lengtegraad in, gescheiden door een komma, voor OpenStreetMap. Een bestaande Google Maps-insluitlink blijft bruikbaar.'],
                 'org_gebouw_extra' => ['label' => 'Extra routebeschrijving', 'type' => 'text'],
                 'org_email' => ['label' => 'E-mailadres', 'type' => 'text'],
                 'org_telefoon' => ['label' => 'Telefoonnummer (internationaal, voor structured data)', 'type' => 'text', 'hint' => 'Bijvoorbeeld +31455751117'],
@@ -107,15 +110,25 @@ function settings_schema(): array
             ],
         ],
         'verhuur' => [
+            'audit_label' => 'Verhuurinhoud opgeslagen',
             'label' => 'Verhuur',
             'fields' => [
                 'verhuur_intro' => ['label' => 'Introtekst', 'type' => 'textarea'],
                 'verhuur_photo' => ['label' => 'Foto clubgebouw', 'type' => 'image'],
                 'verhuur_voorzieningen' => ['label' => 'Voorzieningen', 'type' => 'html'],
-                'verhuur_adres_tekst' => ['label' => 'Adrestekst', 'type' => 'text'],
-                'verhuur_voorwaarden' => ['label' => 'Voorwaarden', 'type' => 'html'],
+                'verhuur_voorwaarden' => ['label' => 'Verhuurvoorwaarden', 'type' => 'html'],
                 'verhuur_contact_tekst' => ['label' => 'Contacttekst', 'type' => 'text'],
-                'verhuur_email' => ['label' => 'E-mailadres verhuur', 'type' => 'text'],
+                'verhuur_email' => ['label' => 'E-mailadres verhuur', 'type' => 'email', 'normalize' => 'verhuur_email_normalize'],
+                'verhuur_meta_omschrijving' => ['label' => 'Meta-omschrijving', 'type' => 'textarea',
+                    'hint' => 'Optioneel. Zonder omschrijving gebruikt de website de introtekst.'],
+            ],
+        ],
+        'verhuur_locatie' => [
+            'audit_label' => 'Bereikbaarheid voor Verhuur opgeslagen',
+            'label' => 'Locatie',
+            'fields' => [
+                'verhuur_bereikbaarheid' => ['label' => 'Bereikbaarheid', 'type' => 'html',
+                    'hint' => 'Bijvoorbeeld hoe bezoekers de ingang vinden of vanaf het station lopen.'],
             ],
         ],
         'contact' => [

@@ -87,31 +87,6 @@ include __DIR__ . '/includes/site_layout_top.php';
   </div>
 </section>
 
-<!-- ================= VERHUUR ================= -->
-<section id="verhuur">
-  <div class="container">
-    <h2 class="section-title">Verhuur</h2>
-    <p class="section-sub"><?= e(get_setting('verhuur_intro')) ?></p>
-
-    <div class="verhuur-grid">
-      <div>
-        <?php if (get_setting('verhuur_photo')): ?>
-        <img class="verhuur-photo" loading="lazy" src="<?= e(get_setting('verhuur_photo')) ?>" alt="Clubgebouw van <?= e(get_setting('org_naam')) ?>">
-        <?php endif; ?>
-        <h3>Voorzieningen</h3>
-        <?= get_setting('verhuur_voorzieningen') /* HTML toegestaan, beheerd via CMS */ ?>
-        <p><?= e(get_setting('verhuur_adres_tekst')) ?></p>
-      </div>
-      <div class="voorwaarden">
-        <h3>Voorwaarden</h3>
-        <?= get_setting('verhuur_voorwaarden') /* HTML toegestaan, beheerd via CMS */ ?>
-        <p><?= e(get_setting('verhuur_contact_tekst')) ?><br>
-        Mail naar <a href="mailto:<?= e(get_setting('verhuur_email')) ?>"<?= ga_event_attrs('contact_click', ['contact_type' => 'verhuur', 'contact_method' => 'email', 'section' => 'verhuur']) ?>><?= e(get_setting('verhuur_email')) ?></a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ================= CONTACT ================= -->
 <section class="alt" id="contact">
   <div class="container">

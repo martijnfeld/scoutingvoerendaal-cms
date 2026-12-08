@@ -372,15 +372,11 @@ table.leeftijden tr:nth-child(even){background:#fafafa;}
 .btn-download:hover{background:var(--green-dark); text-decoration:none; color:#fff;}
 
 /* ---- verhuur ---- */
-.verhuur-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:36px;}
-@media(max-width:800px){.verhuur-grid{grid-template-columns:1fr;}}
-.verhuur-grid ul{padding-left:20px;}
-.verhuur-grid li{margin-bottom:6px;}
-.verhuur-photo{width:100%; border-radius:10px; margin-bottom:18px; max-height:280px; object-fit:cover;}
-.voorwaarden{
-  background:#fff; border-left:4px solid var(--orange); padding:18px 20px; border-radius:6px;
-}
-.voorwaarden li{margin-bottom:8px;}
+.verhuur-informatie{background:var(--light); border-top:3px solid var(--green);}
+.verhuur-opsomming > :last-child{margin-bottom:0;}
+.verhuur-opsomming li + li{margin-top:.35rem;}
+.verhuur-opsomming li::marker{color:var(--green-dark);}
+.verhuur-galerijfoto:focus-visible{outline:2px solid var(--green-dark); outline-offset:3px;}
 
 /* ---- contact ---- */
 .contact-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;}
@@ -453,8 +449,7 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .section-sub,
 .feature-card,
 .info-card,
-.contact-card,
-.verhuur-grid > div{
+.contact-card{
   opacity:0;
   transform:translateY(24px);
   transition:opacity .6s ease, transform .6s ease;
@@ -463,8 +458,7 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .section-sub.is-visible,
 .feature-card.is-visible,
 .info-card.is-visible,
-.contact-card.is-visible,
-.verhuur-grid > div.is-visible{
+.contact-card.is-visible{
   opacity:1;
   transform:translateY(0);
 }
@@ -475,7 +469,6 @@ header nav a{transition:background-color .2s ease, color .2s ease;}
 .info-cards .info-card:nth-child(4){transition-delay:270ms;}
 .contact-grid .contact-card:nth-child(2){transition-delay:90ms;}
 .contact-grid .contact-card:nth-child(3){transition-delay:180ms;}
-.verhuur-grid > div:nth-child(2){transition-delay:120ms;}
 
 /* ---- respect reduced-motion preference ---- */
 @media (prefers-reduced-motion: reduce){

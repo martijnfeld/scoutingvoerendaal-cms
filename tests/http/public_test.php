@@ -262,3 +262,28 @@ test('programmapagina toont de volledige lijst, ankers en een eigen canonieke UR
     assert_matches('#/programma$#', http_header($redirect, 'Location'));
     assert_contains('/programma</loc>', http_get('sitemap.php')['body']);
 });
+
+test('Verhuur heeft een eigen route, canonical en kaart die pas op verzoek laadt', function () {
+    $home = http_get('');
+    assert_not_contains('<section id="verhuur">', $home['body']);
+    $page = http_get('verhuur');
+    assert_status(200, $page, 'Verhuur');
+    assert_no_php_errors($page, 'Verhuur');
+    assert_contains('<h1>Verhuur</h1>', $page['body']);
+    assert_matches('~id="locatie".*id="verhuurvoorwaarden".*id="verhuur-contact"~s', $page['body']);
+    assert_matches('~rel="canonical" href="[^"]+/verhuur"~', $page['body']);
+    assert_contains('BreadcrumbList', $page['body']);
+    assert_contains('>Route plannen', $page['body']);
+    assert_not_contains('>Clubgebouw</h3>', $page['body']);
+    assert_not_contains('>Zo kom je er</h3>', $page['body']);
+    assert_contains('Ca. 10 minuten lopen vanaf het station.', $page['body']);
+    assert_matches('~<address class="mb-0">\s*[^<]+<br>[^<]+~', $page['body']);
+    assert_contains('class="col-12 col-md-5"', $page['body']);
+    assert_contains('class="col-12 col-md-7"', $page['body']);
+    assert_contains('data-verhuur-map="https://www.google.com/maps?', $page['body']);
+    assert_not_contains('<iframe', $page['body']);
+    assert_contains('/verhuur</loc>', http_get('sitemap.xml')['body']);
+    $legacy = http_get('verhuur.php');
+    assert_status(301, $legacy, 'rechtstreeks PHP-adres');
+    assert_matches('~/verhuur$~', http_header($legacy, 'Location'));
+});

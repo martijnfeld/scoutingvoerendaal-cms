@@ -8,7 +8,7 @@
         <?= e(get_setting('org_straat')) ?>, <?= e(get_setting('org_postcode')) ?> <?= e(get_setting('org_plaats')) ?>
       </div>
       <div>
-        <a href="<?= $homeHref ?>#verhuur">Verhuur</a> &middot; <a href="<?= $homeHref ?>#contact">Contact</a>
+        <?php if (verhuur_page_active()): ?><a href="<?= e(verhuur_url()) ?>">Verhuur</a> &middot; <?php endif; ?><a href="<?= $homeHref ?>#contact">Contact</a>
         <?php if ($gaId): ?>
         &middot; <button type="button" class="link-button" data-cc="show-preferencesModal">Cookie-instellingen</button>
         <?php endif; ?>

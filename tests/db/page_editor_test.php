@@ -6,12 +6,12 @@ require_once TEST_ROOT . '/admin/includes/page_definitions.php';
 test('overzicht en editor delen hetzelfde paginamodel en dezelfde mogelijkheden', function () {
     $record = ['id' => 23, 'titel' => 'Leden', 'slug' => 'leden', 'in_menu' => 0, 'actief' => 0, 'volgorde' => 4];
     $entries = page_overview_entries([$record]);
-    assert_same(['Home', 'Programma', 'Speltakken', 'Leden'], array_column($entries, 'titel'));
-    assert_same([false, false, false, true], array_column($entries, 'can_delete'));
-    assert_same([false, false, true, true], array_column($entries, 'can_toggle'));
-    assert_same([null, null, null, 23], array_column($entries, 'id'));
-    assert_same(['../', '../programma', '../speltakken', '../leden'], array_column($entries, 'public_url'));
-    assert_same(page_editor_definition('content', $record), $entries[3]);
+    assert_same(['Home', 'Programma', 'Speltakken', 'Verhuur', 'Leden'], array_column($entries, 'titel'));
+    assert_same([false, false, false, false, true], array_column($entries, 'can_delete'));
+    assert_same([false, false, true, true, true], array_column($entries, 'can_toggle'));
+    assert_same([null, null, null, null, 23], array_column($entries, 'id'));
+    assert_same(['../', '../programma', '../speltakken', '../verhuur', '../leden'], array_column($entries, 'public_url'));
+    assert_same(page_editor_definition('content', $record), $entries[4]);
     foreach ($entries as $entry) {
         assert_contains('pagina_form.php', $entry['edit_url']);
         $tab = array_key_first($entry['tabs']);

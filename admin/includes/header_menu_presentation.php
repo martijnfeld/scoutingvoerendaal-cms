@@ -11,6 +11,9 @@ function header_menu_admin_destination(array $item, array $pages): array
     } elseif ($item['link_type'] === 'programma' || ($item['link_type'] === 'section' && $item['link_value'] === 'programma')) {
         $description = 'Programmapagina';
         $path = '/' . programma_url();
+    } elseif (header_menu_is_verhuur($item) && $item['link_type'] !== 'url') {
+        $description = 'Verhuurpagina';
+        $path = '/' . verhuur_url();
     } elseif ($item['link_type'] === 'section') {
         $description = 'Home → ' . (HEADER_SECTIONS[$item['link_value']] ?? 'Onbekende sectie');
         $path = '/#' . $item['link_value'];
@@ -41,7 +44,7 @@ function header_menu_admin_groups(array $rows, array $pages): array
         $row['position'] = $index + 1;
         $row['status'] = !$row['actief'] ? 'Verborgen'
             : ($parentHidden ? 'Hoofditem verborgen'
-            : ($row['link_type'] === 'page' && !$row['page_active'] ? 'Pagina inactief' : 'Zichtbaar'));
+            : ((($row['link_type'] === 'page' && !$row['page_active']) || (header_menu_is_verhuur($row) && !verhuur_page_active())) ? 'Pagina inactief' : 'Zichtbaar'));
         $row['visible'] = $row['status'] === 'Zichtbaar';
         return $row;
     };

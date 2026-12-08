@@ -6,9 +6,14 @@ require_once __DIR__ . '/includes/page_actions.php';
 require_once __DIR__ . '/includes/settings_schema.php';
 require_once __DIR__ . '/includes/settings_editor.php';
 
-// Oude bladwijzers naar het programmatabblad van Home blijven werken.
+// Oude bladwijzers naar verplaatste Home-tabbladen blijven werken.
 if (($_GET['pagina'] ?? '') === 'home' && ($_GET['tab'] ?? '') === 'programma') {
     header('Location: ' . page_editor_url('programma'), true, 303);
+    exit;
+}
+
+if (($_GET['pagina'] ?? '') === 'home' && ($_GET['tab'] ?? '') === 'verhuur') {
+    header('Location: ' . page_editor_url('verhuur', 'inhoud'), true, 303);
     exit;
 }
 
@@ -72,12 +77,16 @@ if ($canSave) {
 // Alleen de server-side configuratie bepaalt welke opslag en velden bereikbaar zijn.
 switch ($definition['tabs'][$activeTab]['handler']) {
     case 'settings':
-        $group = settings_schema()[$activeTab];
+        $group = settings_schema()[$definition['tabs'][$activeTab]['group'] ?? $activeTab];
         if ($canSave) {
             $error = save_settings_group($group, $activeTab, $editorUrl);
         }
         $existingImages = get_uploaded_files(['jpg', 'jpeg', 'png', 'gif', 'webp']);
         $editorView = 'settings_form.php';
+        break;
+    case 'verhuur_fotos':
+        include __DIR__ . '/includes/verhuur_fotos_controller.php';
+        $editorView = 'verhuur_fotos_view.php';
         break;
     case 'page_record':
         include __DIR__ . '/includes/page_record_controller.php';
@@ -106,6 +115,30 @@ include __DIR__ . '/includes/page_editor_top.php';
 <?php if ($pageKey === 'speltakken'): ?>
 <p>Beheer namen, afbeeldingen en inhoud van individuele groepen via <a href="speltakken.php">Speltakken</a>.</p>
 <?php endif; ?>
-<?php include __DIR__ . '/includes/' . $editorView; ?>
+<?php if ($pageKey === 'verhuur' && $activeTab === 'locatie'):
+    $location = verhuur_location();
+    $mapUrl = $location['embed'];
+?>
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <?php include __DIR__ . '/includes/' . $editorView; ?>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="admin-card">
+      <h2>Locatievoorbeeld</h2>
+      <?php if ($location['address'] !== ''): ?><address><?= e($location['address']) ?></address><?php endif; ?>
+      <?php if ($mapUrl !== ''): ?>
+        <?php include __DIR__ . '/../includes/verhuur_map.php'; ?>
+        <?php if (!$location['open_map']): ?><script src="../<?= e(asset_url('assets/js/verhuur.js')) ?>" defer></script><?php endif; ?>
+      <?php else: ?>
+        <p>De kaart staat uit of er is geen locatie beschikbaar.</p>
+      <?php endif; ?>
+      <p class="mt-3 mb-0"><a href="settings.php?tab=organisatie#f_org_straat">Adres en kaartinstellingen aanpassen</a></p>
+    </div>
+  </div>
+</div>
+<?php else: ?>
+  <?php include __DIR__ . '/includes/' . $editorView; ?>
+<?php endif; ?>
 <?php include __DIR__ . '/includes/page_editor_bottom.php'; ?>
 <?php include __DIR__ . '/includes/layout_bottom.php'; ?>

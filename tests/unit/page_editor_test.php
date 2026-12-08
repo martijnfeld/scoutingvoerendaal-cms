@@ -7,16 +7,17 @@ require_once TEST_ROOT . '/admin/includes/settings_editor.php';
 test('paginaschema verdeelt instellingen uniek en selecteert alleen bekende opslaghandlers', function () {
     assert_same(['algemeen', 'analytics', 'organisatie', 'footer'], array_keys(system_settings_schema()));
     $definitions = page_editor_definitions();
-    assert_same(['home', 'programma', 'speltakken', 'content'], array_keys($definitions));
-    assert_same(['hero', 'kennismaken', 'lidworden', 'info_cards', 'verhuur', 'contact'], array_keys($definitions['home']['tabs']));
+    assert_same(['home', 'programma', 'speltakken', 'verhuur', 'content'], array_keys($definitions));
+    assert_same(['hero', 'kennismaken', 'lidworden', 'info_cards', 'contact'], array_keys($definitions['home']['tabs']));
     $schema = settings_schema();
     $groups = array_keys(system_settings_schema());
     foreach ($definitions as $definition) {
         foreach ($definition['tabs'] as $tab => $config) {
-            assert_true(in_array($config['handler'], ['settings', 'page_record', 'info_cards'], true));
+            assert_true(in_array($config['handler'], ['settings', 'page_record', 'info_cards', 'verhuur_fotos'], true));
             if ($config['handler'] === 'settings') {
-                assert_true(isset($schema[$tab]));
-                $groups[] = $tab;
+                $group = $config['group'] ?? $tab;
+                assert_true(isset($schema[$group]));
+                $groups[] = $group;
             }
         }
     }
@@ -34,13 +35,17 @@ test('paginaschema verdeelt instellingen uniek en selecteert alleen bekende opsl
 });
 
 test('oude instellingen en sectie-editors verwijzen naar de centrale editor', function () {
-    foreach (['hero', 'kennismaken', 'programma', 'lidworden', 'verhuur', 'contact'] as $tab) {
+    foreach (['hero', 'kennismaken', 'programma', 'lidworden', 'contact'] as $tab) {
         assert_same(page_editor_url($tab === 'programma' ? 'programma' : 'home', $tab), legacy_settings_url($tab));
     }
+    assert_same(page_editor_url('verhuur', 'inhoud'), legacy_settings_url('verhuur'));
+    assert_same(page_editor_url('verhuur', 'inhoud'), legacy_page_editor_url('home', 'verhuur'));
+    assert_same(page_editor_url('verhuur', 'inhoud'), legacy_page_editor_url('verhuur', 'verhuur'));
+    assert_same(page_editor_url('verhuur'), legacy_page_editor_url('verhuur'));
     assert_same(null, legacy_settings_url('algemeen'));
     assert_same(null, legacy_settings_url('inhoud'));
     assert_same(null, legacy_settings_url('../onbekend'));
-    foreach (['programma', 'lidworden', 'verhuur', 'contact'] as $section) {
+    foreach (['programma', 'lidworden', 'contact'] as $section) {
         assert_same(page_editor_url($section === 'programma' ? 'programma' : 'home', $section === 'programma' ? '' : $section), legacy_page_editor_url($section));
         assert_same(page_editor_url($section === 'programma' ? 'programma' : 'home', $section), legacy_page_editor_url($section, $section));
         assert_same(null, legacy_page_editor_url($section, 'organisatie'));

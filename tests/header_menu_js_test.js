@@ -44,10 +44,13 @@ const links = ['#contact', '#top', '#programma'].map(href => {
 const sections = {top:{id:'top',offsetTop:0}, programma:{id:'programma',offsetTop:500}, contact:{id:'contact',offsetTop:1500}};
 const elements = {navToggle:toggle, mainNav:nav, 'submenu-1':submenus[0], 'submenu-2':submenus[1], ...sections};
 document.getElementById = id => elements[id];
+document.querySelector = selector => selector === 'section.hero#top' ? sections.top : null;
 document.querySelectorAll = selector => selector === '#mainNav .header-main-link[href^="#"]' ? links : [];
 document.documentElement = {scrollHeight:2400};
 nav.querySelectorAll = () => buttons;
 const window = new Element();
+const redirects = [];
+window.location = {hash: '', replace: url => redirects.push(url)};
 window.scrollY = 0;
 window.innerHeight = 700;
 const timers = [];
@@ -103,4 +106,13 @@ scrollTo(1600);
 assert.equal(links[0].classList.contains('active'), true, 'Contact volgt scrollpositie');
 assert.equal(links[2].getAttribute('aria-current'), null);
 assert.equal(links[2].parentElement.classList.contains('is-active'), false);
+for (const hash of ['#verhuur', '#sk-bevers', '#contact', '#programma']) {
+  window.location.hash = hash;
+  window.fire('hashchange');
+}
+assert.deepEqual(redirects, ['verhuur', 'programma#sk-bevers']);
+document.querySelector = () => null;
+window.location.hash = '#verhuur';
+window.fire('hashchange');
+assert.equal(redirects.length, 2, 'oude ankers worden alleen op Home doorgestuurd');
 console.log('Header-JavaScript: dropdowns, toetsenbord, focus, buitenklik, mobiel sluiten en scrollmarkering geslaagd.');

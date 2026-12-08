@@ -106,12 +106,16 @@ clobbers site-specific secrets:
 
 **Public front controllers plus the admin panel, no router/framework:**
 - `index.php` — the public one-page site. Pulls all content from the DB via helper functions and renders
-  a single long HTML page (hero → lidworden → verhuur → contact).
+  a single long HTML page (hero → lidworden → contact).
 - `programma.php` — eigen programmapagina op `/programma`, met alle actieve speltakken
   als secties (`#sk-<slug>`) en sprongnavigatie bovenaan. `includes/programma_list.php` bevat
   de lijst en feedmarkup voor deze pagina; `programma_url()` bouwt links. De headerdropdown `programme`
   verwijst vanaf elke pagina naar deze ankers. Migratie 0011 zet bestaande programmakoppelingen
   om zonder labels, zichtbaarheid, dropdowns of volgorde te veranderen.
+- `verhuur.php` — vaste pagina op `/verhuur` met kruimelpad, SEO, galerij en locatie.
+  `includes/verhuur.php` bevat de URL-, publicatie-, afbeeldings- en kaarthelpers.
+  `main.js` stuurt oude Home-ankers voor Verhuur naar de vaste pagina, ook in een submap.
+  Een uitgeschakelde pagina geeft 404 en verdwijnt uit de sitemap en footer.
 - `pagina.php` — standalone informational pages (e.g. member info) that don't belong on the one-pager,
   looked up by `?slug=` against the `pages` table (see **Data model**). Public URLs are `/<slug>` via a
   `mod_rewrite` rule in the root `.htaccess` (old `pagina.php?slug=` links get a 301); build links with
@@ -174,6 +178,11 @@ for the fixed, decorative admin-navigation icons; it maps known internal names t
   public URL and the opkomsten-cache key. Public programme page renders one block per
   active speltak; if `feed_url` is set the block is populated client-side via AJAX against our own
   `api/opkomsten.php` (see below), otherwise it falls back to the static `toelichting` HTML field.
+- `verhuur_fotos` — centrale uploadbestandsnaam met alt-tekst, optioneel onderschrift,
+  volgorde, publicatiestatus en tijdstempels. `find_upload_usage()` beschermt alle gekoppelde
+  bestanden, ook verborgen foto’s en foto’s van een uitgeschakelde pagina. De hoofdfoto
+  en documentlinks blijven gedekt door de bestaande controle op instellingen.
+  Sorteren via `move_content_record()`. Verwijderen uit de galerij verwijdert de rij.
 - `documents` — uploaded PDFs (registration forms etc.), referenced by filename in `UPLOAD_DIR`.
 - `info_cards` — the "Doe mee!" cards (title/text/image/optional linked document), grouped by `sectie`,
   manually orderable.
@@ -437,7 +446,7 @@ add it to `CHECK_BLOCKED_FILES`/`CHECK_HTACCESS_FILES` or a check function there
 
 **Inhoud → Pagina's** heeft één overzicht (`admin/paginas.php`) en één editor
 (`admin/pagina_form.php`). Er zijn geen afzonderlijke editors of lijsten voor vaste en vrije pagina's.
-Home bevat Hero, Kennismaken-strip, Doe mee!, Info-vakjes, Verhuur en Contact.
+Home bevat Hero, Kennismaken-strip, Doe mee!, Info-vakjes en Contact.
 Programma beheert de introductie en voetnoot voor `/programma`. De intro heeft dezelfde opmaak als
 op Speltakken, zonder fade. Migratie 0012 vervangt uitsluitend de oude standaardintro.
 Speltakken beheert de introductie van `/speltakken`; de afzonderlijke groepen blijven bereikbaar via
@@ -446,9 +455,10 @@ Doe mee!; andere secties blijven bewaard en beheerbaar.
 
 `admin/includes/page_definitions.php` is de centrale whitelist voor pagina's, tabbladen en hun
 opslaghandlers. `page_editor_definition()` levert hetzelfde model aan overzicht en editor, inclusief
-publieke URL, editlink en mogelijkheden zoals verwijderen en uitschakelen. Home, Programma en Speltakken hebben
+publieke URL, editlink en mogelijkheden zoals verwijderen en uitschakelen. Home, Programma, Speltakken en Verhuur hebben
 geen `pages`-record en kunnen niet worden verwijderd. Home en Programma blijven altijd actief;
-Speltakken gebruikt de setting `speltakken_page_active` (migratie 0010). Records uit `pages` gebruiken dezelfde editor
+Speltakken en Verhuur gebruiken respectievelijk `speltakken_page_active` (0010) en
+`verhuur_page_active` (0017). Records uit `pages` gebruiken dezelfde editor
 met hun eigen inhoud, SEO, slug en publicatievelden.
 
 `pagina_form.php` selecteert de pagina en het tabblad, controleert POST/CSRF en rendert één shell en
@@ -459,7 +469,9 @@ foutmelding. Alleen de configuratie kiest een handler:
   Statistieken & cookies, Organisatie & contact en Footer als key/value-groepen; het menu heeft een eigen scherm (Inhoud → Menu).
 - `page_record`: `page_record_controller.php` en `page_record_view.php` behandelen inhoud in `pages`.
 - `info_cards`: de `info_cards_*`- en `info_card_form_*`-controllers en views verzorgen het kaartbeheer
-  binnen Home. `content_order.php` sorteert uitsluitend kaarten en houdt deze binnen de eigen sectie.
+  binnen Home. `content_order.php` houdt de kaartvolgorde binnen de eigen sectie.
+- `verhuur_fotos`: de galerijcontroller en -view verzorgen upload, bestandskeuze, preview,
+  publicatie, sortering en ontkoppeling binnen **Verhuur → Fotogalerij**.
 
 Controllers worden pas na de centrale aanvraagcontrole ingeladen en gebruiken `$canSave` voor
 mutaties; ze starten geen eigen layout. Views krijgen alleen hun veldwaarden en renderen geen
@@ -477,9 +489,29 @@ SVG in de HTML, zonder op de CDN-iconfont te wachten.
 
 `vaste_pagina.php`, `info_cards.php` en `info_card_form.php` zijn uitsluitend compatibiliteitsredirects;
 actieve links gebruiken `pagina_form.php`. Oude sectie-editors en inhoudstabbladen van `settings.php`
-verwijzen naar het juiste Home-tabblad. Oude POST-formulieren moeten daar opnieuw worden geopend.
-De tabellen `settings`, `info_cards` en `pages`, alle bestaande settingskeys en publieke routes blijven
-intact. Voor deze beheerherstructurering is geen migratie nodig.
+verwijzen naar het juiste paginatabblad. Oude Verhuur-links in Home en Instellingen openen
+**Verhuur → Inhoud**. Oude POST-formulieren moeten daar opnieuw worden geopend.
+
+**Verhuur** gebruikt de bestaande `verhuur_*`-inhoudsinstellingen. Locatie hergebruikt
+`org_straat`, `org_postcode`, `org_plaats` en een geschikte `org_maps_link`.
+Het tabblad Locatie toont het adres en de kaart als voorbeeld en bewerkt alleen
+`verhuur_bereikbaarheid`. Migratie 0018 voegt de oude `verhuur_adres_tekst` hier
+als ge-escapete tekst aan toe. De kaartinstellingen staan onder Organisatie & contact.
+`verhuur_map_active` schakelt de kaart. `verhuur_map_url` accepteert coördinaten voor een direct
+geladen interactieve OpenStreetMap-kaart of een bestaande HTTPS-insluitlink onder
+`www.google.com/maps/embed`. Zonder afwijkende locatie gebruikt het bekende clubgebouw
+een BAG-adrespunt. Bij andere adressen blijft Google Maps als klikoptie beschikbaar. De Google-kaartplaceholder bevat
+alleen de URL als data-attribuut. `assets/js/verhuur.js` maakt de iframe pas na de klik aan
+op de site en in de adminpreview, onafhankelijk van Analytics. De galerij gebruikt één
+Bootstrap-modal voor alle foto’s, met knoppen en pijltjestoetsen.
+
+Migratie `0017_verhuur_page.php` controleert de slug vóór DDL, maakt de galerijtabel
+aan en verwerkt instellingen, bestaande hoofdfoto en herkenbare interne ankerlinks in
+één transactie. `verhuur_migrated` wordt in dezelfde transactie geschreven en voorkomt
+opnieuw importeren na een herstart, ook als een beheerder later de foto of een koppeling
+verwijdert. Los een conflict op door de betreffende vrije pagina een andere slug te
+geven en voer daarna de migratie opnieuw uit. Nieuwe installaties krijgen hetzelfde
+schema en markeren de migratie als toegepast.
 
 ## Vrijwilligers (smoelenboek)
 
@@ -559,7 +591,7 @@ met dezelfde afmetingen als hover/focus. De server zet deze status bij paginalin
 `page_id`, `link_value`, `dropdown_type`, `volgorde`, `actief` en een unieke nullable `seed_key`.
 Sortering is `volgorde, id`, afzonderlijk per hoofdmenu/submenu. De pagina-editor beheert geen menuvelden
 meer: de legacykolom `pages.in_menu` blijft intact; `pages.volgorde` blijft alleen behouden voor de legacy-fallback en historische migraties.
-Het paginaoverzicht toont eerst Home, Programma en Speltakken, daarna eigen pagina’s alfabetisch.
+Het paginaoverzicht toont eerst Home, Programma, Speltakken en Verhuur, daarna eigen pagina’s alfabetisch.
 Het overzicht deelt de headerlijststijl en biedt publicatieschakelaars zonder sorteervelden.
 `admin/includes/page_actions.php` blokkeert uitschakelen en verwijderen zolang een headerkoppeling
 bestaat, ook bij verborgen items, submenu’s en eigen URL’s naar die pagina. De pagina-editor
@@ -572,11 +604,13 @@ paginaoverzicht voorkomen verwijdering van gekoppelde pagina's. Verwijderen van 
 nooit een pagina. Hoofditems met kinderen moeten eerst hun submenu-items laten verwijderen.
 
 Linktypen:
-- `section`: een homepage-sectie uit `HEADER_SECTIONS` (`top`, `programma`, `lidworden`, `verhuur`, `contact`).
+- `section`: een homepage-sectie uit `HEADER_SECTIONS` (`top`, `programma`, `lidworden`, `contact`).
 - `page`: een bestaand `pages.id`; de URL komt uit `page_url()`.
 - `programma`: de programmapagina via `programma_url()`. Oude `section`-koppelingen naar
   `programma` blijven als compatibiliteitsalias werken.
 - `speltakken`: de overzichtspagina via `speltakken_url()`.
+- `verhuur`: de vaste verhuurpagina via `verhuur_url()`. Migratie 0017 zet de oude
+  sectie- en herkende eigen URL-bestemmingen in bestaande rijen om.
 - `url`: een gevalideerde http(s)-, mailto- of tel-URL, of een installatie-relatief pad/anker.
   `/leden` wordt bewust `./leden`, zodat een installatie in een submap blijft werken. Gebruik
   een volledige http(s)-URL voor een bestemming buiten de installatie. Onveilige schema's,
@@ -620,7 +654,8 @@ een losse pagina en een speltakpagina, en beheer eventuele wijzigingen via **Inh
 Handmatige databasebewerking is niet nodig.
 
 Aanvullende headercontrole zonder browserdependencies: `node tests/header_menu_js_test.js` (alleen
-ontwikkeling; Node is geen site- of hostingvereiste). Dit test disclosurebediening, toetsenbord/focus,
+ontwikkeling; Node is geen site- of hostingvereiste). `node tests/verhuur_js_test.js` controleert
+de uitgestelde kaart en de galerijnavigatie. De headertest controleert disclosurebediening, toetsenbord/focus,
 buitenklik, mobiel sluiten en hoofdlinkmarkering bij afwijkende menuvolgorde. De PHP/db-suite bevat
 ook een tijdelijke lokale HTTP-server tegen uitsluitend de wegwerp-testdatabase voor login/CSRF,
 CRUD, paginaverwijdering, slugwijzigingen, fallback en routes in een subdirectory.

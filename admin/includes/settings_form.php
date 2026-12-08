@@ -10,7 +10,7 @@
     <?= csrf_field() ?>
     <input type="hidden" name="tab" value="<?= e($activeTab) ?>">
     <?php foreach ($group['fields'] as $key => $field):
-        $value = get_setting($key);
+        $value = get_setting($key, $field['default'] ?? '');
     ?>
     <div class="field">
       <label for="f_<?= e($key) ?>"><?= e($field['label']) ?></label>
@@ -32,7 +32,7 @@
         <span class="hint">Of upload hieronder een nieuw bestand:</span>
         <input type="file" name="upload_<?= e($key) ?>" accept="image/*" style="margin-top:6px;">
       <?php else: ?>
-        <input type="text" id="f_<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($value) ?>">
+        <input type="<?= $field['type'] === 'email' ? 'email' : 'text' ?>" id="f_<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($value) ?>">
       <?php endif; ?>
       <?php if (!empty($field['hint'])): ?><span class="hint"><?= e($field['hint']) ?></span><?php endif; ?>
     </div>

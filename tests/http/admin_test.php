@@ -304,14 +304,14 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
     $xpath = new DOMXPath($dom);
     $lists = $xpath->query('//ul[@aria-label="Pagina’s"]');
     assert_same(1, $lists->length, 'één gezamenlijk paginaoverzicht');
-    foreach (['Home', 'Programma', 'Speltakken'] as $title) {
+    foreach (['Home', 'Programma', 'Speltakken', 'Verhuur'] as $title) {
         $rows = $xpath->query('.//li[.//a[@class="header-admin-item-title" and text()="' . $title . '"]]', $lists->item(0));
         assert_same(1, $rows->length, $title);
         assert_same(1, $xpath->query('.//button[@aria-label="Verwijderen: ' . $title . '" and @disabled]', $rows->item(0))->length,
             'standaardpagina kan niet worden verwijderd');
         assert_same(1, $xpath->query('.//button[@role="switch" and @aria-checked="true"]', $rows->item(0))->length,
             'publicatiestatus is zichtbaar');
-        if ($title !== 'Speltakken') {
+        if (in_array($title, ['Home', 'Programma'], true)) {
             assert_same(1, $xpath->query('.//button[@role="switch" and @disabled]', $rows->item(0))->length,
                 'Home en Programma blijven altijd actief');
         }
@@ -338,7 +338,7 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
         assert_status(303, $r, 'paginabeheer');
         assert_same(legacy_settings_url($tab), http_header($r, 'Location'));
     }
-    foreach (['programma', 'lidworden', 'verhuur', 'contact'] as $section) {
+    foreach (['programma', 'lidworden', 'contact'] as $section) {
         if ($section !== 'programma') {
             assert_not_contains('pagina=' . $section . '"', http_get('admin/paginas.php')['body']);
         }
@@ -348,10 +348,15 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
             assert_same(page_editor_url($section === 'programma' ? 'programma' : 'home', $section === 'programma' && $query === '' ? '' : $section), http_header($redirect, 'Location'));
         }
     }
-    foreach (['home', 'speltakken'] as $key) {
+    foreach (['home', 'speltakken', 'verhuur'] as $key) {
         $redirect = http_get('admin/vaste_pagina.php?pagina=' . $key);
         assert_status(303, $redirect, 'oud editoradres');
         assert_same(page_editor_url($key), http_header($redirect, 'Location'));
+    }
+    foreach (['pagina_form.php?pagina=home&tab=verhuur', 'vaste_pagina.php?pagina=verhuur&tab=verhuur'] as $url) {
+        $redirect = http_get('admin/' . $url);
+        assert_status(303, $redirect, 'oude verhuureditor');
+        assert_same(page_editor_url('verhuur', 'inhoud'), http_header($redirect, 'Location'));
     }
     $redirect = http_get('admin/vaste_pagina.php?pagina=home&tab=info_cards&actie=bewerken&id=123');
     assert_status(303, $redirect, 'oude kaartbewerker');
@@ -375,17 +380,19 @@ test('iedere settingsgroep bewaart eigen velden en weigert een ander tabblad', f
     require_once TEST_ROOT . '/admin/includes/settings_schema.php';
     $urls = [];
     foreach (system_settings_schema() as $tab => $group) {
-        $urls[$tab] = 'settings.php?tab=' . $tab;
+        $urls[$tab] = ['tab' => $tab, 'url' => 'settings.php?tab=' . $tab];
     }
     foreach (page_overview_entries([]) as $page) {
         $key = $page['key'];
         foreach ($page['tabs'] as $tab => $config) {
             if ($config['handler'] === 'settings') {
-                $urls[$tab] = page_editor_url($key, $tab);
+                $urls[$key . ':' . $tab] = ['tab' => $tab, 'url' => page_editor_url($key, $tab)];
             }
         }
     }
-    foreach ($urls as $tab => $url) {
+    foreach ($urls as $target) {
+        $tab = $target['tab'];
+        $url = $target['url'];
         $r = http_get('admin/' . $url);
         $values = settings_form_values($r);
         assert_true(count($values) > 0, $tab);
@@ -562,6 +569,131 @@ test('vrijwilligers: groep, persoon en speltak-leiding (met versluierd e-mailadr
             $deleteByName('vrijwilligers.php?tab=groepen', $groupName, 'delete_groep');
         }
         $deleteByName('speltakken.php', $spName, 'delete');
+    }
+});
+
+test('verhuurgalerij uploadt, koppelt, sorteert, verbergt en beschermt bestanden', function () {
+    admin_login();
+    $gallery = 'admin/pagina_form.php?pagina=verhuur&tab=fotogalerij';
+    $new = $gallery . '&actie=nieuw';
+    $token = http_csrf_token(http_get($new));
+    $suffix = bin2hex(random_bytes(5));
+    $alt = 'Voorkant ' . $suffix;
+    $second = 'Zijkant ' . $suffix;
+    $fields = ['csrf_token' => $token, 'action' => 'save', 'alt_tekst' => $alt, 'actief' => '1'];
+    $files = ['upload_afbeelding' => ['name' => 'clubgebouw.png', 'type' => 'image/png', 'content' =>
+        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZsAAAAASUVORK5CYII=')]];
+    $invalid = $files;
+    $invalid['upload_afbeelding']['content'] = 'geen afbeelding';
+    assert_contains('Upload een geldige', http_request('POST', $new, $fields, [], $invalid)['body']);
+    assert_contains('Ongeldige aanvraag', http_request('POST', $new, ['csrf_token' => 'fout'] + $fields, [], $files)['body']);
+
+    $row = static function (string $alt) use ($gallery): array {
+        $dom = new DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8">' . http_get($gallery)['body']);
+        $xpath = new DOMXPath($dom);
+        $node = $xpath->query('//tr[.//img[@alt="' . $alt . '"]]')->item(0);
+        if (!$node) {
+            fail('Galerij-item niet gevonden: ' . $alt);
+        }
+        return [
+            'id' => $xpath->query('.//input[@name="id"]', $node)->item(0)->getAttribute('value'),
+            'file' => basename($xpath->query('.//img', $node)->item(0)->getAttribute('src')),
+        ];
+    };
+
+    $first = $other = null;
+    $uploadedFiles = [];
+    try {
+        $response = http_request('POST', $new, $fields, [], $files);
+        assert_no_php_errors($response, 'verhuurfoto uploaden');
+        assert_status(303, $response, 'verhuurfoto uploaden');
+        $first = $row($alt);
+        $uploadedFiles[] = $first['file'];
+        assert_status(303, http_post($new, ['alt_tekst' => $second, 'afbeelding' => $first['file']] + $fields), 'bestaand bestand kiezen');
+        $other = $row($second);
+        $html = http_get('verhuur')['body'];
+        assert_contains('id="verhuur-fotomodal"', $html);
+        assert_contains('loading="lazy"', $html);
+        assert_matches('~<h2[^>]*>Voorzieningen</h2>.*id="fotogalerij".*id="locatie".*id="verhuurvoorwaarden".*id="verhuur-contact"~s', $html);
+        assert_true(strpos($html, $alt) < strpos($html, $second));
+
+        assert_status(303, http_post($gallery, ['csrf_token' => $token, 'action' => 'move', 'dir' => 'up', 'id' => $other['id']]), 'foto verplaatsen');
+        $html = http_get('verhuur')['body'];
+        assert_true(strpos($html, $second) < strpos($html, $alt));
+
+        $edit = $gallery . '&actie=bewerken&id=' . $first['id'];
+        $replacement = ['csrf_token' => $token, 'action' => 'save', 'alt_tekst' => $alt, 'onderschrift' => 'Verborgen testfoto'];
+        assert_status(303, http_request('POST', $edit, $replacement, [], $files), 'foto vervangen en verbergen');
+        $updated = $row($alt);
+        $uploadedFiles[] = $updated['file'];
+        assert_true($updated['file'] !== $first['file']);
+        assert_not_contains($alt, http_get('verhuur')['body']);
+        assert_status(200, http_get('assets/uploads/' . $first['file']), 'vervangen laat het vorige bestand bestaan');
+        foreach ($uploadedFiles as $filename) {
+            $uploads = http_get('admin/uploads.php');
+            assert_contains('Verhuur – Fotogalerij', $uploads['body']);
+            assert_status(302, http_post('admin/uploads.php', ['csrf_token' => http_csrf_token($uploads), 'action' => 'delete', 'filename' => $filename]), 'verwijderverzoek in Bestanden');
+            assert_status(200, http_get('assets/uploads/' . $filename), 'gekoppeld bestand blijft beschikbaar');
+        }
+    } finally {
+        foreach (array_filter([$first, $other]) as $record) {
+            assert_status(303, http_post($gallery, ['csrf_token' => $token, 'action' => 'delete', 'id' => $record['id']]), 'foto ontkoppelen');
+        }
+        foreach ($uploadedFiles as $filename) {
+            assert_status(200, http_get('assets/uploads/' . $filename), 'ontkoppelen bewaart het bestand');
+            $uploads = http_get('admin/uploads.php');
+            assert_status(302, http_post('admin/uploads.php', ['csrf_token' => http_csrf_token($uploads), 'action' => 'delete', 'filename' => $filename]), 'verwijderverzoek in Bestanden');
+        }
+    }
+});
+
+test('verhuurlocatie valideert insluitlinks en deelt de privacystap met de publieke pagina', function () {
+    admin_login();
+    $locationUrl = 'admin/pagina_form.php?pagina=verhuur&tab=locatie';
+    $locationEditor = http_get($locationUrl);
+    $locationValues = settings_form_values($locationEditor);
+    assert_same(['verhuur_bereikbaarheid'], array_keys($locationValues));
+    assert_contains('>Locatievoorbeeld</h2>', $locationEditor['body']);
+    $locationForm = ['csrf_token' => http_csrf_token($locationEditor), 'tab' => 'locatie'];
+    try {
+        $text = '<p>Volg de borden bij het station.</p>';
+        assert_status(302, http_post($locationUrl, $locationForm + ['verhuur_bereikbaarheid' => $text,
+            'verhuur_map_url' => 'javascript:alert(1)']), 'alleen bereikbaarheid opslaan');
+        assert_contains($text, http_get('verhuur')['body']);
+    } finally {
+        assert_status(302, http_post($locationUrl, $locationForm + $locationValues), 'bereikbaarheid herstellen');
+    }
+
+    $url = 'admin/settings.php?tab=organisatie';
+    $editor = http_get($url);
+    $token = http_csrf_token($editor);
+    $original = settings_form_values($editor);
+    $form = ['csrf_token' => $token, 'tab' => 'organisatie'];
+    $invalid = http_post($url, $form + ['verhuur_map_url' => 'https://www.google.com/maps']);
+    assert_contains('HTTPS-insluitlink', $invalid['body']);
+    assert_same($original, settings_form_values(http_get($url)));
+    try {
+        $valid = 'https://www.google.com/maps/embed?pb=!1m0';
+        assert_status(302, http_post($url, $form + ['verhuur_map_url' => $valid, 'verhuur_map_active' => '1']), 'afwijkende kaartlocatie opslaan');
+        foreach ([$locationUrl, 'verhuur'] as $page) {
+            $body = http_get($page)['body'];
+            assert_contains('data-verhuur-map="' . $valid . '"', $body);
+            assert_not_contains('<iframe', $body);
+        }
+        assert_status(302, http_post($url, $form + ['verhuur_map_url' => '50.88, 5.93', 'verhuur_map_active' => '1']), 'OpenStreetMap-locatie opslaan');
+        foreach ([$locationUrl, 'verhuur'] as $page) {
+            $body = http_get($page)['body'];
+            assert_contains('<iframe src="https://www.openstreetmap.org/export/embed.html?', $body);
+            assert_contains('marker=50.88%2C5.93', $body);
+            assert_not_contains('© OpenStreetMap contributors', $body, 'bronvermelding staat in de kaart zelf');
+            assert_not_contains('data-verhuur-map=', $body);
+        }
+        assert_status(302, http_post($url, $form + ['verhuur_map_url' => $valid]), 'kaart uitschakelen');
+        assert_not_contains('data-verhuur-map=', http_get('verhuur')['body']);
+        assert_contains('Route plannen', http_get('verhuur')['body']);
+    } finally {
+        assert_status(302, http_post($url, $form + $original), 'locatieinstellingen herstellen');
     }
 });
 
