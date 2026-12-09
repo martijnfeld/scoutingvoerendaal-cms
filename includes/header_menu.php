@@ -36,14 +36,16 @@ function header_menu_missing_table(PDOException $exception): bool
     return (int) ($exception->errorInfo[1] ?? 0) === 1146;
 }
 
-function header_menu_rows(): ?array
+function header_menu_rows(bool $footer = false): ?array
 {
+    $table = $footer ? 'footer_menu_items' : 'header_menu_items';
+    $marker = $footer ? 'footer_menu_initialized' : 'header_menu_initialized';
     try {
-        $rows = db()->query('SELECT h.*, p.slug AS page_slug, p.actief AS page_active
-            FROM header_menu_items h LEFT JOIN pages p ON p.id = h.page_id
-            ORDER BY h.volgorde ASC, h.id ASC')->fetchAll();
+        $rows = db()->query("SELECT h.*, p.slug AS page_slug, p.actief AS page_active
+            FROM $table h LEFT JOIN pages p ON p.id = h.page_id
+            ORDER BY h.volgorde ASC, h.id ASC")->fetchAll();
         // Ook tussen DDL en de transactionele dataoverdracht blijft de oude header beschikbaar.
-        if (!$rows && db()->query("SELECT setting_value FROM settings WHERE setting_key = 'header_menu_initialized'")->fetchColumn() !== '1') {
+        if (!$rows && db()->query("SELECT setting_value FROM settings WHERE setting_key = '$marker'")->fetchColumn() !== '1') {
             return null;
         }
         return $rows;
@@ -180,10 +182,9 @@ function header_menu_legacy_rows(): array
 }
 
 /** Twee queries ongeacht het aantal items: gekoppelde pagina's via JOIN, speltakken één keer. */
-function header_menu_tree(string $homeHref, string $currentPageSlug = '', string $activeNav = ''): array
+function header_menu_tree(string $homeHref, string $currentPageSlug = '', string $activeNav = '', bool $footer = false, ?array $rows = null): array
 {
-    $rows = header_menu_rows();
-    $rows = $rows === null ? header_menu_legacy_rows() : $rows;
+    $rows = $rows ?? header_menu_rows($footer) ?? ($footer ? [] : header_menu_legacy_rows());
     $speltakken = null;
     $tree = [];
     foreach ($rows as $row) {
@@ -191,7 +192,7 @@ function header_menu_tree(string $homeHref, string $currentPageSlug = '', string
             continue;
         }
         $url = header_menu_url($row, $homeHref);
-        if ($url === null) {
+        if ($url === null && (!$footer || $row['link_type'] !== 'heading')) {
             continue;
         }
         $row['url'] = $url;
@@ -232,7 +233,7 @@ function header_menu_tree(string $homeHref, string $currentPageSlug = '', string
 }
 
 /** Valideert ook relaties tegen de binnen de transactie vergrendelde configuratie. */
-function header_menu_validate(array $input, array $rows, int $id): array
+function header_menu_validate(array $input, array $rows, int $id, bool $footer = false): array
 {
     foreach (['label', 'link_type', 'page_id', 'link_value', 'dropdown_type', 'parent_id', 'volgorde', 'actief'] as $key) {
         if (isset($input[$key]) && !is_string($input[$key])) {
@@ -245,7 +246,8 @@ function header_menu_validate(array $input, array $rows, int $id): array
     if (preg_match('/\A.{1,150}\z/us', $item['label']) !== 1) {
         throw new RuntimeException('Vul een menutekst van maximaal 150 tekens in.');
     }
-    if (!isset(HEADER_LINK_TYPES[$item['link_type']], HEADER_DROPDOWN_TYPES[$item['dropdown_type']])) {
+    $heading = $footer && $item['link_type'] === 'heading';
+    if ((!$heading && !isset(HEADER_LINK_TYPES[$item['link_type']])) || !isset(HEADER_DROPDOWN_TYPES[$item['dropdown_type']])) {
         throw new RuntimeException('Ongeldig link- of dropdowntype.');
     }
     foreach (['parent_id', 'page_id', 'volgorde'] as $key) {
@@ -258,6 +260,9 @@ function header_menu_validate(array $input, array $rows, int $id): array
             throw new RuntimeException('Ongeldige positie, pagina of bovenliggend item.');
         }
         $item[$key] = $key !== 'volgorde' && $number === 0 ? null : $number;
+    }
+    if ($heading && ($item['parent_id'] !== null || $item['dropdown_type'] === 'none')) {
+        throw new RuntimeException('Kies voor een kolomtitel handmatige of automatische links.');
     }
     $children = array_filter($rows, function ($row) use ($id) { return $id && (int) $row['parent_id'] === $id; });
     if ($children && ($item['parent_id'] !== null || $item['dropdown_type'] !== 'manual')) {
@@ -287,7 +292,7 @@ function header_menu_validate(array $input, array $rows, int $id): array
         if ($item['link_type'] === 'url' && !header_menu_safe_url($item['link_value'])) {
             throw new RuntimeException('Gebruik een veilige http(s)-, mailto- of tel-URL, of een relatief pad binnen deze website.');
         }
-        if (in_array($item['link_type'], ['programma', 'speltakken', 'verhuur', 'contact', 'declaratie'], true)) {
+        if ($heading || in_array($item['link_type'], ['programma', 'speltakken', 'verhuur', 'contact', 'declaratie'], true)) {
             $item['link_value'] = '';
         }
     }
@@ -304,14 +309,15 @@ function header_menu_validate(array $input, array $rows, int $id): array
 }
 
 /** Alle samenhangende wijzigingen lopen door dezelfde transactie en server-side actiecontrole. */
-function header_menu_mutate(string $action, int $id, array $input, ?array $editorContext = null): void
+function header_menu_mutate(string $action, int $id, array $input, ?array $editorContext = null, bool $footer = false): void
 {
+    $table = $footer ? 'footer_menu_items' : 'header_menu_items';
     if (!in_array($action, ['save', 'delete', 'up', 'down', 'toggle'], true)) {
         throw new RuntimeException('Ongeldige menuactie.');
     }
     db()->beginTransaction();
     try {
-        $rows = db()->query('SELECT * FROM header_menu_items ORDER BY volgorde, id FOR UPDATE')->fetchAll();
+        $rows = db()->query("SELECT * FROM $table ORDER BY volgorde, id FOR UPDATE")->fetchAll();
         $current = null;
         foreach ($rows as $row) {
             if ((int) $row['id'] === $id) {
@@ -336,15 +342,15 @@ function header_menu_mutate(string $action, int $id, array $input, ?array $edito
                 $input['parent_id'] = $parentId === null ? '' : (string) $parentId;
                 $input['volgorde'] = (string) $position;
             }
-            $item = header_menu_validate($input, $rows, $id);
+            $item = header_menu_validate($input, $rows, $id, $footer);
             if ($current) {
                 $item['id'] = $id;
-                $sql = 'UPDATE header_menu_items SET label=:label, link_type=:link_type, page_id=:page_id,
+                $sql = "UPDATE $table SET label=:label, link_type=:link_type, page_id=:page_id,
                     link_value=:link_value, dropdown_type=:dropdown_type, parent_id=:parent_id,
-                    volgorde=:volgorde, actief=:actief WHERE id=:id';
+                    volgorde=:volgorde, actief=:actief WHERE id=:id";
             } else {
-                $sql = 'INSERT INTO header_menu_items (label, link_type, page_id, link_value, dropdown_type, parent_id, volgorde, actief)
-                    VALUES (:label, :link_type, :page_id, :link_value, :dropdown_type, :parent_id, :volgorde, :actief)';
+                $sql = "INSERT INTO $table (label, link_type, page_id, link_value, dropdown_type, parent_id, volgorde, actief)
+                    VALUES (:label, :link_type, :page_id, :link_value, :dropdown_type, :parent_id, :volgorde, :actief)";
             }
             db()->prepare($sql)->execute($item);
             $id = $current ? $id : (int) db()->lastInsertId();
@@ -357,9 +363,9 @@ function header_menu_mutate(string $action, int $id, array $input, ?array $edito
                         throw new RuntimeException('Verwijder eerst de submenu-items.');
                     }
                 }
-                db()->prepare('DELETE FROM header_menu_items WHERE id = ?')->execute([$id]);
+                db()->prepare("DELETE FROM $table WHERE id = ?")->execute([$id]);
             } elseif ($action === 'toggle') {
-                db()->prepare('UPDATE header_menu_items SET actief = ? WHERE id = ?')->execute([$current['actief'] ? 0 : 1, $id]);
+                db()->prepare("UPDATE $table SET actief = ? WHERE id = ?")->execute([$current['actief'] ? 0 : 1, $id]);
             } else {
                 $siblings = array_values(array_filter($rows, function ($row) use ($current) { return $row['parent_id'] === $current['parent_id']; }));
                 $index = array_search($id, array_map('intval', array_column($siblings, 'id')), true);
@@ -369,13 +375,13 @@ function header_menu_mutate(string $action, int $id, array $input, ?array $edito
                     $siblings[$index] = $siblings[$target];
                     $siblings[$target] = $swap;
                 }
-                $stmt = db()->prepare('UPDATE header_menu_items SET volgorde = ? WHERE id = ?');
+                $stmt = db()->prepare("UPDATE $table SET volgorde = ? WHERE id = ?");
                 foreach ($siblings as $position => $sibling) {
                     $stmt->execute([$position + 1, $sibling['id']]);
                 }
             }
         }
-        audit_log($action === 'save' ? ($current ? 'update' : 'create') : $action, 'header_menu', $id, 'Headermenu: ' . $label);
+        audit_log($action === 'save' ? ($current ? 'update' : 'create') : $action, $footer ? 'footer_menu' : 'header_menu', $id, ($footer ? 'Footermenu: ' : 'Headermenu: ') . $label);
         db()->commit();
     } catch (Throwable $exception) {
         if (db()->inTransaction()) {
@@ -385,10 +391,11 @@ function header_menu_mutate(string $action, int $id, array $input, ?array $edito
     }
 }
 
-function header_menu_page_used(int $id): bool
+function header_menu_page_used(int $id, bool $footer = false): bool
 {
+    $table = $footer ? 'footer_menu_items' : 'header_menu_items';
     try {
-        $stmt = db()->prepare('SELECT id FROM header_menu_items WHERE page_id = ? LIMIT 1');
+        $stmt = db()->prepare("SELECT id FROM $table WHERE page_id = ? LIMIT 1");
         $stmt->execute([$id]);
         return (bool) $stmt->fetchColumn();
     } catch (PDOException $exception) {

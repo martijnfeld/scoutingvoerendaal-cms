@@ -115,6 +115,9 @@ function page_overview_mutate(string $key, int $id, string $action): void
             if (page_header_used($key, $page, $headerRows)) {
                 throw new RuntimeException('Deze pagina wordt gebruikt in de header. Verwijder eerst de navigatiekoppelingen via Inhoud → Menu.');
             }
+            if (header_menu_page_used($id, true)) {
+                throw new RuntimeException('Deze pagina wordt gebruikt in de footer. Verwijder eerst de koppelingen via Inhoud → Menu → Footer.');
+            }
             db()->prepare('DELETE FROM pages WHERE id = ?')->execute([$id]);
             audit_log('delete', 'pagina', $id, 'Pagina "' . $definition['titel'] . '" verwijderd');
         } elseif ($action === 'toggle' && $definition['can_toggle']) {

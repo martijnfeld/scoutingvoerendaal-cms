@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../includes/header_menu.php';
 require_once __DIR__ . '/header_menu_presentation.php';
 $error = '';
-$headerItems = header_menu_rows();
+$headerItems = header_menu_rows($isFooterMenu);
 $headerReady = $headerItems !== null;
 $headerItems = $headerItems ?? [];
 $requestedId = $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save'
@@ -40,7 +40,7 @@ if (!$menuId && array_key_exists('parent', $_GET)) {
     $error = 'Dit menu-item bestaat niet meer. Kies een item uit het overzicht.';
     $isHeaderEditor = false;
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!$isFooterMenu || isset($_POST['action']))) {
     if (!csrf_verify()) {
         $error = 'Ongeldige aanvraag. Ververs de pagina en probeer het opnieuw.';
     } elseif (!$headerReady) {
@@ -60,11 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $input['link_value'] = ($input['link_type'] ?? '') === 'section'
                     ? ($input['section_value'] ?? '') : ($input['url_value'] ?? '');
             }
-            header_menu_mutate($action, $id, $input, ['parent_id' => $menuCreationParentId]);
+            header_menu_mutate($action, $id, $input, ['parent_id' => $menuCreationParentId], $isFooterMenu);
             $messages = ['save' => 'Menu-item opgeslagen.', 'delete' => 'Menu-item verwijderd. De gekoppelde pagina is behouden.',
                 'up' => 'Menu-item omhoog verplaatst.', 'down' => 'Menu-item omlaag verplaatst.', 'toggle' => 'Zichtbaarheid bijgewerkt.'];
             flash_set('success', $messages[$action]);
-            header('Location: menu.php', true, 303);
+            header('Location: ' . $menuUrl, true, 303);
             exit;
         } catch (RuntimeException $exception) {
             $error = $exception instanceof PDOException ? 'De wijziging kon niet worden opgeslagen. Ververs de pagina en probeer het opnieuw.' : $exception->getMessage();

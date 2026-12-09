@@ -1,31 +1,6 @@
 </main>
 
-<footer>
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <strong><?= e(get_setting('org_naam')) ?></strong><br>
-        <?= e(get_setting('org_straat')) ?>, <?= e(get_setting('org_postcode')) ?> <?= e(get_setting('org_plaats')) ?>
-      </div>
-      <div>
-        <?php $footerLinks = array_filter([
-            'Verhuur' => verhuur_page_active() ? verhuur_url() : null,
-            'Contact' => contact_page_active() ? contact_url() : null,
-            'Declareren' => declaratie_url(),
-        ]); ?>
-        <?php $separator = ''; foreach ($footerLinks as $label => $url): ?>
-          <?= $separator ?><a href="<?= e($url) ?>"><?= e($label) ?></a>
-        <?php $separator = ' &middot; '; endforeach; ?>
-        <?php if ($gaId): ?>
-        <?= $separator ?><button type="button" class="link-button" data-cc="show-preferencesModal">Cookie-instellingen</button>
-        <?php endif; ?>
-      </div>
-    </div>
-    <div class="footer-note">
-      <?= get_setting_with_year('footer_copyright') /* HTML toegestaan */ ?>
-    </div>
-  </div>
-</footer>
+<?php include __DIR__ . '/site_footer.php'; ?>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>"></script>

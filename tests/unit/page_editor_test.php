@@ -5,12 +5,12 @@ require_once TEST_ROOT . '/admin/includes/page_definitions.php';
 require_once TEST_ROOT . '/admin/includes/settings_editor.php';
 
 test('paginaschema verdeelt instellingen uniek en selecteert alleen bekende opslaghandlers', function () {
-    assert_same(['algemeen', 'analytics', 'organisatie', 'footer'], array_keys(system_settings_schema()));
+    assert_same(['algemeen', 'analytics', 'organisatie'], array_keys(system_settings_schema()));
     $definitions = page_editor_definitions();
     assert_same(['home', 'programma', 'speltakken', 'verhuur', 'contact', 'content'], array_keys($definitions));
     assert_same(['hero', 'kennismaken', 'lidworden', 'info_cards'], array_keys($definitions['home']['tabs']));
     $schema = settings_schema();
-    $groups = array_keys(system_settings_schema());
+    $groups = array_merge(array_keys(system_settings_schema()), ['footer']);
     foreach ($definitions as $definition) {
         foreach ($definition['tabs'] as $tab => $config) {
             assert_true(in_array($config['handler'], ['settings', 'page_record', 'info_cards', 'verhuur_fotos'], true));

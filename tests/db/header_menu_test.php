@@ -162,3 +162,24 @@ test('herhalen na bewust leeggemaakt menu herstelt geen standaarditems', functio
     run_header_migration();
     assert_same([], header_menu_rows());
 });
+
+test('footermigratie kopieert bestaande paginakoppelingen en behoudt latere aanpassingen', function () {
+    db()->exec('DROP TABLE footer_menu_items');
+    db()->exec("DELETE FROM settings WHERE setting_key = 'footer_menu_initialized'");
+    db()->exec("INSERT INTO pages (titel, slug) VALUES ('Footerpagina', 'footerpagina')");
+    $id = (string) db()->lastInsertId();
+    header_menu_mutate('save', 0, menu_input(['label' => 'Footerpagina', 'link_type' => 'page', 'page_id' => $id]));
+    require TEST_ROOT . '/sql/migrations/0021_footer_menu.php';
+
+    $rows = header_menu_rows(true);
+    $link = array_column($rows, null, 'label')['Footerpagina'];
+    assert_same($id, (string) $link['page_id']);
+    db()->prepare("UPDATE pages SET slug = 'nieuwe-footerpagina' WHERE id = ?")->execute([$id]);
+    $groups = footer_menu_groups('./', []);
+    assert_true(in_array('nieuwe-footerpagina', array_column(reset($groups)['links'], 'url'), true));
+
+    header_menu_mutate('delete', (int) $link['id'], [], null, true);
+    $remaining = header_menu_rows(true);
+    require TEST_ROOT . '/sql/migrations/0021_footer_menu.php';
+    assert_same($remaining, header_menu_rows(true));
+});

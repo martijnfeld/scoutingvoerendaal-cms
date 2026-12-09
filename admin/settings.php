@@ -12,6 +12,10 @@ if ($legacyUrl !== null) {
     header('Location: ' . $legacyUrl, true, 303);
     exit;
 }
+if ($requestedTab === 'footer') {
+    header('Location: menu.php?tab=footer', true, 303);
+    exit;
+}
 if ($requestedTab === 'header') {
     // Het menubeheer woont sinds kort onder Inhoud → Menu; oude bladwijzers blijven werken.
     $query = array_filter(array_intersect_key($_GET, ['new' => 1, 'edit' => 1, 'parent' => 1]), 'is_string');

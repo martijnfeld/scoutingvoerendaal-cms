@@ -4,6 +4,9 @@ function header_menu_admin_destination(array $item, array $pages): array
 {
     $url = header_menu_url($item, '../');
     $description = '';
+    if ($item['link_type'] === 'heading') {
+        return ['url' => null, 'description' => 'Kolomtitel', 'path' => ''];
+    }
     if ($item['link_type'] === 'page') {
         $page = $pages[(int) $item['page_id']] ?? null;
         $description = 'Pagina: ' . ($page['titel'] ?? 'Niet gevonden');

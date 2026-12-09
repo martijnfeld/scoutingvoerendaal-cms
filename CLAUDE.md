@@ -466,7 +466,7 @@ foutmelding. Alleen de configuratie kiest een handler:
 
 - `settings`: `settings_schema.php`, `settings_editor.php` en `settings_form.php` delen het veldschema,
   validatie, uploads en opslag met **Systeem → Instellingen**. Die pagina toont uitsluitend Algemeen,
-  Statistieken & cookies, Organisatie & contact en Footer als key/value-groepen; het menu heeft een eigen scherm (Inhoud → Menu).
+  Statistieken & cookies en Organisatie & contact als key/value-groepen. Footerinstellingen gebruiken dezelfde editor onder Inhoud → Menu → Footer.
 - `page_record`: `page_record_controller.php` en `page_record_view.php` behandelen inhoud in `pages`.
 - `info_cards`: de `info_cards_*`- en `info_card_form_*`-controllers en views verzorgen het kaartbeheer
   binnen Home. `content_order.php` houdt de kaartvolgorde binnen de eigen sectie.
@@ -556,6 +556,20 @@ auditlog); een nieuwe sorteerbare tabel is één entry. Foto's gaan via `handle_
 `find_upload_usage()` kent `vrijwilligers.foto`, en bij verwijderen van een persoon wordt de foto alleen
 verwijderd als hij nergens anders gebruikt wordt (`vrijwilliger_remove_photo_if_unused()`, bewust om
 persoonsgegevens niet onnodig te bewaren).
+
+## Publieke footer
+
+**Inhoud → Menu → Footer** gebruikt dezelfde editor, acties en linktypen als de header.
+De footer heeft eigen items in `footer_menu_items`. Hoofditems vormen kolommen en kunnen
+een klikbare kop of een losse kolomtitel hebben. Daaronder staan handmatige of automatische
+links. Adres en sociale media komen uit Organisatie & contact. De copyrighttekst blijft
+opgeslagen onder `footer_copyright`. De oude link `settings.php?tab=footer` verwijst door.
+
+Migratie 0021 neemt de bestaande websitelinks eenmalig over en behoudt de zichtbaarheid van
+de website- en speltakkenkolommen. Tijdens een update blijft de oude footer beschikbaar
+totdat de tabel en initialisatiemarkering klaar zijn. Het wijzigen van de header past de
+footernavigatie daarna niet aan. Een gekoppelde vrije pagina kan worden uitgeschakeld, maar
+kan pas worden verwijderd nadat de footerlink is verwijderd.
 
 ## Centrale publieke header
 

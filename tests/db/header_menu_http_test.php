@@ -397,6 +397,57 @@ test('Contact blijft bewerkbaar na uitschakelen en verdwijnt uit de sitemap', fu
     header_assert_status(200, http_get('admin/pagina_form.php?pagina=contact&tab=locatie'));
     header_assert_status(303, page_http_action('contact', 0, 'toggle'));
 });
+test('footer heeft eigen bewerkbare navigatie, los van de header', function () {
+    $old = http_get('admin/settings.php?tab=footer');
+    header_assert_status(303, $old);
+    assert_same('menu.php?tab=footer', http_header($old, 'Location'));
+
+    $url = 'admin/menu.php?tab=footer';
+    $form = http_get($url);
+    header_assert_status(200, $form);
+    assert_contains('aria-current="page">Footer</a>', $form['body']);
+    assert_contains('name="footer_copyright"', $form['body']);
+    assert_contains('menu.php?tab=footer&amp;new=1', $form['body']);
+    $header = http_get('admin/menu.php');
+    assert_contains('aria-current="page">Header</a>', $header['body']);
+    assert_not_contains('name="footer_copyright"', $header['body']);
+
+    $before = explode('<footer>', http_get('vereniging/programma')['body'], 2)[1];
+    assert_contains('href="./#lidworden"', $before);
+    assert_contains('Onze speltakken', $before);
+    $menuBefore = header_menu_rows();
+    $token = http_csrf_token($form);
+    $column = ['action' => 'save', 'id' => '0', 'label' => 'Handige links', 'link_type' => 'heading',
+        'dropdown_type' => 'manual', 'actief' => '1'];
+    $denied = http_post($url, $column + ['csrf_token' => 'fout']);
+    assert_contains('Ongeldige aanvraag', $denied['body']);
+    $saved = http_post($url . '&new=1', $column + ['csrf_token' => $token]);
+    header_assert_status(303, $saved);
+    assert_same('menu.php?tab=footer', http_header($saved, 'Location'));
+    $parentId = (string) db()->query("SELECT id FROM footer_menu_items WHERE label = 'Handige links'")->fetchColumn();
+    $childUrl = $url . '&new=1&parent=' . $parentId;
+    header_assert_status(200, http_get($childUrl));
+    header_assert_status(303, http_post($childUrl, ['action' => 'save', 'id' => '0', 'label' => 'Eigen footerlink',
+        'link_type' => 'url', 'url_value' => '/leden', 'dropdown_type' => 'none', 'actief' => '1', 'csrf_token' => $token]));
+    $values = ['tab' => 'footer', 'footer_copyright' => 'Footertest {jaar}', 'csrf_token' => $token];
+    header_assert_status(302, http_post($url, $values));
+
+    $public = http_get('vereniging/programma');
+    header_assert_no_php_errors($public, 'Footer in submap');
+    [$headerHtml, $footerHtml] = explode('<footer>', $public['body'], 2);
+    assert_not_contains('Eigen footerlink', $headerHtml);
+    assert_contains('Handige links', $footerHtml);
+    assert_contains('href="./leden">Eigen footerlink</a>', $footerHtml);
+    assert_contains('href="verhuur"', $footerHtml);
+    assert_contains('Footertest ' . date('Y'), $footerHtml);
+
+    header_assert_status(303, http_post($url, ['action' => 'toggle', 'id' => $parentId, 'csrf_token' => $token]));
+    $hidden = explode('<footer>', http_get('')['body'], 2)[1];
+    assert_not_contains('Eigen footerlink', $hidden);
+    assert_same($menuBefore, header_menu_rows());
+    assert_same(1, (int) db()->query("SELECT COUNT(*) FROM audit_log WHERE omschrijving = 'Footerinstellingen opgeslagen'")->fetchColumn());
+});
+
 test('HTTP-fallback vóór migratie veroorzaakt geen fout en wijzigt geen gegevens', function () {
     db()->exec('DROP TABLE header_menu_items');
     db()->exec("INSERT INTO pages (titel,slug,in_menu) VALUES ('Legacy menu','http-legacy',1)");

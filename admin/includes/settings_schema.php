@@ -143,6 +143,7 @@ function settings_schema(): array
         ],
         'footer' => [
             'label' => 'Footer',
+            'audit_label' => 'Footerinstellingen opgeslagen',
             'fields' => [
                 'footer_copyright' => ['label' => 'Copyright-tekst', 'type' => 'html', 'hint' => 'Gebruik {jaar} voor het huidige jaartal.'],
             ],
@@ -153,5 +154,5 @@ function settings_schema(): array
 
 function system_settings_schema(): array
 {
-    return array_intersect_key(settings_schema(), array_flip(['algemeen', 'analytics', 'organisatie', 'footer']));
+    return array_intersect_key(settings_schema(), array_flip(['algemeen', 'analytics', 'organisatie']));
 }

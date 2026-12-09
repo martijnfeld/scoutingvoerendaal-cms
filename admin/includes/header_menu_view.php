@@ -1,12 +1,12 @@
 <?php if (!$headerReady): ?>
-<div class="admin-flash admin-flash-error">Het headerbeheer is beschikbaar na de databasemigratie via <a href="updates.php">Systeem → Updates</a>. De website toont tot die tijd de bestaande navigatie.</div>
+<div class="admin-flash admin-flash-error">Het menubeheer is beschikbaar na de databasemigratie via <a href="updates.php">Systeem → Updates</a>. De website toont tot die tijd de bestaande navigatie.</div>
 <?php elseif ($isHeaderEditor): ?>
 <?php include __DIR__ . '/header_menu_form.php'; ?>
 <?php else: ?>
 <div class="header-admin">
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-    <div><h2 class="mb-2">Headernavigatie</h2><p class="text-body-secondary mb-0">Dit is de volgorde in het websitemenu. Submenu’s staan onder hun hoofditem.</p></div>
-    <a class="btn d-inline-flex align-items-center gap-2" href="menu.php?new=1"><?= header_menu_icon('plus') ?>Menu-item toevoegen</a>
+    <div><h2 class="mb-2"><?= $isFooterMenu ? 'Footernavigatie' : 'Headernavigatie' ?></h2><p class="text-body-secondary mb-0"><?= $isFooterMenu ? 'Elk hoofditem vormt een kolom. Voeg een kolomtitel en links toe, of kies een automatische lijst.' : 'Dit is de volgorde in het websitemenu. Submenu’s staan onder hun hoofditem.' ?></p></div>
+    <a class="btn d-inline-flex align-items-center gap-2" href="<?= e($menuQuery) ?>new=1"><?= header_menu_icon('plus') ?>Menu-item toevoegen</a>
   </div>
   <div class="header-admin-list">
     <ol class="list-group list-group-flush" aria-label="Hoofdmenu">
@@ -21,7 +21,7 @@
             <?php foreach ($group['children'] as $item): ?><li><?php include __DIR__ . '/header_menu_row.php'; ?></li><?php endforeach; ?>
           </ol>
           <?php else: ?><p class="text-body-secondary mb-2">Dit submenu is nog leeg.</p><?php endif; ?>
-          <a class="header-admin-add-child" href="menu.php?new=1&amp;parent=<?= (int) $group['id'] ?>"><?= header_menu_icon('plus') ?>Submenu-item toevoegen</a>
+          <a class="header-admin-add-child" href="<?= e($menuQuery) ?>new=1&amp;parent=<?= (int) $group['id'] ?>"><?= header_menu_icon('plus') ?>Submenu-item toevoegen</a>
         </div>
         <?php elseif (in_array($group['dropdown_type'], ['programme', 'speltakken'], true)): ?>
         <details class="header-admin-generated">
@@ -41,7 +41,7 @@
       </li>
       <?php endforeach; ?>
       <?php if (!$headerGroups): ?>
-      <li class="list-group-item p-4"><h3 class="h6">Je header heeft nog geen menu-items</h3><p class="mb-0 text-body-secondary">Voeg een eerste item toe, bijvoorbeeld een link naar Home of een bestaande pagina.</p></li>
+      <li class="list-group-item p-4"><h3 class="h6">De <?= e($menuArea) ?> heeft nog geen menu-items</h3><p class="mb-0 text-body-secondary">Voeg een eerste item toe, bijvoorbeeld een link naar Home of een bestaande pagina.</p></li>
       <?php endif; ?>
     </ol>
   </div>

@@ -4,6 +4,7 @@
  * Verwacht (optioneel) $pageTitle vooraf gedefinieerd.
  */
 $pageTitle = $pageTitle ?? 'Beheer';
+$adminLogoPath = '../' . site_logo_path();
 $flash = flash_get();
 $adminPage = basename($_SERVER['PHP_SELF']);
 $overviewNavigation = ['label' => 'Overzicht', 'href' => 'index.php', 'icon' => 'layout-dashboard', 'pages' => ['index.php']];
@@ -36,9 +37,7 @@ $userNavigation = [
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($pageTitle) ?> — Beheer <?= e(get_setting('org_naam', 'Scouting')) ?></title>
-<?php if (get_setting('logo_image')): ?>
-<link rel="icon" type="image/png" href="../<?= e(get_setting('logo_image')) ?>">
-<?php endif; ?>
+<link rel="icon" href="<?= e($adminLogoPath) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
 <?= font_awesome_head('../assets/js/async-css.js') ?>
 <link rel="stylesheet" href="<?= e(asset_url('../assets/css/admin.css')) ?>">
@@ -48,7 +47,7 @@ $userNavigation = [
   <aside class="admin-sidebar">
     <div class="admin-sidebar-header">
       <a class="admin-brand" href="index.php">
-        <img class="admin-scouting-logo" src="../assets/img/scouting-nederland-logo.svg" alt="Scouting Nederland">
+        <img class="admin-scouting-logo" src="<?= e($adminLogoPath) ?>" alt="">
         <span class="admin-brand-copy"><?= e(get_setting('org_naam', 'Scouting')) ?><small>Beheer</small></span>
       </a>
       <div class="dropdown admin-user-menu">
