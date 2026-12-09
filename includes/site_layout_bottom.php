@@ -3,9 +3,12 @@
 <footer>
   <div class="container">
     <div class="footer-grid">
-      <div>
-        <strong><?= e(get_setting('org_naam')) ?></strong><br>
-        <?= e(get_setting('org_straat')) ?>, <?= e(get_setting('org_postcode')) ?> <?= e(get_setting('org_plaats')) ?>
+      <div class="d-flex align-items-center gap-3">
+        <img class="flex-shrink-0 h-auto" src="<?= e(site_logo_path()) ?>" alt="" width="44">
+        <div>
+          <strong><?= e(get_setting('org_naam')) ?></strong><br>
+          <?= e(get_setting('org_straat')) ?>, <?= e(get_setting('org_postcode')) ?> <?= e(get_setting('org_plaats')) ?>
+        </div>
       </div>
       <div>
         <?php $footerLinks = array_filter([

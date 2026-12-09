@@ -99,9 +99,7 @@ if (!headers_sent()) {
 <?php if (google_site_verification() !== ''): ?>
 <meta name="google-site-verification" content="<?= e(google_site_verification()) ?>">
 <?php endif; ?>
-<?php if (get_setting('logo_image')): ?>
-<link rel="icon" type="image/png" href="<?= e(get_setting('logo_image')) ?>">
-<?php endif; ?>
+<link rel="icon" href="<?= e(site_logo_path()) ?>">
 <?php foreach ($jsonLd as $block): ?>
 <?= json_ld_script($block) ?>
 
@@ -124,9 +122,7 @@ if (!headers_sent()) {
 <header>
   <div class="navwrap">
     <a href="<?= $homeHref ?>#top" class="brand">
-      <?php if (get_setting('logo_image')): ?>
-      <img src="<?= e(get_setting('logo_image')) ?>" alt="Logo <?= e(get_setting('org_naam')) ?>">
-      <?php endif; ?>
+      <img src="<?= e(site_logo_path()) ?>" alt="">
       <span><?= e(get_setting('org_naam')) ?></span>
     </a>
     <button class="navtoggle" id="navToggle" type="button" aria-label="Menu" aria-controls="mainNav" aria-expanded="false"><?= header_menu_icon('menu') ?></button>

@@ -111,6 +111,12 @@ function get_setting(string $key, string $default = ''): string
     return $all[$key] ?? $default;
 }
 
+function site_logo_path(): string
+{
+    $logo = trim(get_setting('logo_image'));
+    return $logo !== '' ? $logo : 'assets/img/scouting-nederland-logo.svg';
+}
+
 /** Vervangt {jaar} door het huidige jaar in een instellingswaarde. */
 function get_setting_with_year(string $key, string $default = ''): string
 {
@@ -519,7 +525,7 @@ function organization_json_ld(): array
         '@id' => organization_json_ld_id(),
         'name' => get_setting('org_naam'),
         'url' => get_setting('site_url'),
-        'logo' => get_setting('logo_image') !== '' ? absolute_url(get_setting('logo_image')) : '',
+        'logo' => absolute_url(site_logo_path()),
         'image' => get_setting('og_image') !== '' ? absolute_url(get_setting('og_image')) : '',
         'email' => get_setting('org_email'),
         'telephone' => get_setting('org_telefoon'),
