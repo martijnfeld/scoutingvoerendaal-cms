@@ -41,7 +41,7 @@ const CHECK_PHP_EOL = [
 const CHECK_EXPECTED_TABLES = [
     'settings', 'speltakken', 'documents', 'info_cards', 'pages', 'verhuur_fotos',
     'vrijwilligers', 'vrijwilliger_groepen', 'vrijwilliger_rollen',
-    'header_menu_items', 'admin_users', 'admin_logins', 'audit_log', 'login_attempts', 'schema_migrations',
+    'header_menu_items', 'footer_menu_items', 'admin_users', 'admin_logins', 'audit_log', 'login_attempts', 'schema_migrations',
 ];
 
 /** .htaccess-bestanden die mappen afschermen (relatief aan de projectroot). */

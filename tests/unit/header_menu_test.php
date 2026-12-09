@@ -36,3 +36,17 @@ test('programmalinks verwijzen naar de pagina en behouden het speltakanker', fun
 test('standaardinhoud bevat geen links meer naar #programma', function () {
     assert_false(strpos(file_get_contents(TEST_ROOT . '/sql/install.sql'), '#programma') !== false);
 });
+
+test('kolomtitel zonder link is alleen geldig boven footerlinks', function () {
+    $values = ['label' => 'Snel naar', 'link_type' => 'heading', 'dropdown_type' => 'manual'];
+    assert_same('heading', header_menu_validate($values, [], 0, true)['link_type']);
+    foreach ([[false, 'manual'], [true, 'none']] as [$footer, $type]) {
+        $values['dropdown_type'] = $type;
+        try {
+            header_menu_validate($values, [], 0, $footer);
+        } catch (RuntimeException $exception) {
+            continue;
+        }
+        fail('Een ongeldige kolomtitel is geaccepteerd.');
+    }
+});

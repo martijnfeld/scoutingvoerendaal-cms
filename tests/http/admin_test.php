@@ -332,7 +332,7 @@ test('één pagina-editor, vijf systeemtabbladen en oude bookmarks', function ()
     }
     $r = http_get('admin/settings.php');
     preg_match_all('/href="settings.php\?tab=([^"]+)"/', $r['body'], $matches);
-    assert_same(['algemeen', 'analytics', 'organisatie', 'footer'], $matches[1]);
+    assert_same(['algemeen', 'analytics', 'organisatie'], $matches[1]);
     foreach (['hero', 'kennismaken', 'programma', 'lidworden', 'verhuur', 'contact'] as $tab) {
         $r = http_get('admin/settings.php?tab=' . $tab);
         assert_status(303, $r, 'paginabeheer');

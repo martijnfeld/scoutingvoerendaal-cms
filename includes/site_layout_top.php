@@ -128,7 +128,10 @@ if (!headers_sent()) {
     <button class="navtoggle" id="navToggle" type="button" aria-label="Menu" aria-controls="mainNav" aria-expanded="false"><?= header_menu_icon('menu') ?></button>
     <nav id="mainNav" aria-label="Hoofdnavigatie">
       <ul class="header-menu">
-        <?php foreach (header_menu_tree($homeHref, (string) $currentPageSlug, (string) $activeNav) as $menuItem): ?>
+        <?php
+        $publicHeaderMenu = header_menu_tree($homeHref, (string) $currentPageSlug, (string) $activeNav);
+        foreach ($publicHeaderMenu as $menuItem):
+        ?>
         <li class="header-menu-item">
           <div class="header-menu-link<?= ($menuItem['children'] ? ' has-submenu' : '') . ($menuItem['active'] ? ' is-active' : '') ?>">
             <a class="header-main-link<?= $menuItem['active'] ? ' active' : '' ?>" href="<?= e($menuItem['url']) ?>"<?= $menuItem['active'] ? ' aria-current="page"' : '' ?>><?= e($menuItem['label']) ?></a>

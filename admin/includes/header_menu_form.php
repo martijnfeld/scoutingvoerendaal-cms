@@ -5,7 +5,7 @@ foreach ($headerItems as $candidate) {
 }
 ?>
 <div class="header-admin header-admin-editor">
-  <a class="header-admin-back d-inline-flex align-items-center gap-2 mb-4" href="menu.php"><?= fa_inline_icon('arrow-left') ?>Terug naar menuoverzicht</a>
+  <a class="header-admin-back d-inline-flex align-items-center gap-2 mb-4" href="<?= e($menuUrl) ?>"><?= fa_inline_icon('arrow-left') ?>Terug naar menuoverzicht</a>
   <h2 class="mb-2"><?= $isMenuChild ? ($menuId ? 'Submenu-item bewerken' : 'Submenu-item toevoegen') : ($menuId ? 'Menu-item bewerken' : 'Menu-item toevoegen') ?></h2>
   <p class="text-body-secondary mb-4"><?= $isMenuChild ? 'Dit item staat in het submenu van ' . e($menuParentLabel) . '.' : 'Dit item staat in het hoofdmenu.' ?> De volgorde pas je aan met de pijlen in het overzicht.</p>
   <form method="post" data-header-editor>
@@ -15,12 +15,12 @@ foreach ($headerItems as $candidate) {
       <div class="mb-3">
         <label for="menu-label" class="form-label">Menutekst</label>
         <input class="form-control" id="menu-label" name="label" maxlength="150" required value="<?= e($menuValues['label']) ?>" aria-describedby="menu-label-help">
-        <div class="form-text" id="menu-label-help">De naam in de header. Deze mag afwijken van de paginatitel.</div>
+        <div class="form-text" id="menu-label-help">De naam in de <?= e($menuArea) ?>. Deze mag afwijken van de paginatitel.</div>
       </div>
       <div class="mb-3">
         <label for="menu-type" class="form-label">Waar linkt dit item naartoe?</label>
         <select class="form-select" id="menu-type" name="link_type">
-          <?php foreach (HEADER_LINK_TYPES as $key => $label): if ($menuValues['link_type'] !== $key && (($key === 'verhuur' && !verhuur_page_active()) || ($key === 'contact' && !contact_page_active()))) { continue; } ?><option value="<?= e($key) ?>"<?= $menuValues['link_type'] === $key ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+          <?php foreach (($isFooterMenu && !$isMenuChild ? ['heading' => 'Kolomtitel zonder link'] + HEADER_LINK_TYPES : HEADER_LINK_TYPES) as $key => $label): if ($menuValues['link_type'] !== $key && (($key === 'verhuur' && !verhuur_page_active()) || ($key === 'contact' && !contact_page_active()))) { continue; } ?><option value="<?= e($key) ?>"<?= $menuValues['link_type'] === $key ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
         </select>
       </div>
       <div data-header-field="page" class="mb-3">
@@ -28,7 +28,7 @@ foreach ($headerItems as $candidate) {
         <select class="form-select" id="menu-page" name="page_id" aria-describedby="menu-page-help"><option value="">Kies een pagina</option>
           <?php foreach ($headerPages as $page): ?><option value="<?= (int) $page['id'] ?>"<?= (string) $menuValues['page_id'] === (string) $page['id'] ? ' selected' : '' ?>><?= e($page['titel']) ?><?= !$page['actief'] ? ' (inactief)' : '' ?></option><?php endforeach; ?>
         </select>
-        <div class="form-text" id="menu-page-help">De link volgt automatisch de pagina-URL. Een inactieve pagina verschijnt niet in de header.</div>
+        <div class="form-text" id="menu-page-help">De link volgt automatisch de pagina-URL. Een inactieve pagina verschijnt niet in de <?= e($menuArea) ?>.</div>
       </div>
       <div data-header-field="section" class="mb-3">
         <label for="menu-section" class="form-label">Homepage-sectie</label>
@@ -48,17 +48,17 @@ foreach ($headerItems as $candidate) {
       </div>
       <div class="form-check form-switch mt-4">
         <input class="form-check-input" type="checkbox" role="switch" id="menu-visible" name="actief" value="1"<?= $menuValues['actief'] ? ' checked' : '' ?> aria-describedby="menu-visible-help">
-        <label class="form-check-label" for="menu-visible">Tonen in de header</label>
+        <label class="form-check-label" for="menu-visible">Tonen in de <?= e($menuArea) ?></label>
         <div class="form-text" id="menu-visible-help">Uitzetten verbergt het item; de instellingen blijven bewaard.</div>
       </div>
     </div>
     <?php if (!$isMenuChild): ?>
     <div class="admin-card">
       <h3 class="h6 mb-2">Submenu</h3>
-      <p class="text-body-secondary">De menutekst blijft altijd een klikbare link. Een apart pijltje opent het submenu.</p>
+      <p class="text-body-secondary"><?= $isFooterMenu ? 'De links verschijnen onder de kolomtitel.' : 'De menutekst blijft altijd een klikbare link. Een apart pijltje opent het submenu.' ?></p>
       <label for="menu-dropdown" class="form-label">Wat verschijnt onder dit item?</label>
       <select class="form-select" id="menu-dropdown" name="dropdown_type" aria-describedby="menu-dropdown-help" data-has-children="<?= $hasMenuChildren ? '1' : '0' ?>">
-        <?php foreach (HEADER_DROPDOWN_TYPES as $key => $label): ?><option value="<?= e($key) ?>"<?= $menuValues['dropdown_type'] === $key ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+        <?php foreach (HEADER_DROPDOWN_TYPES as $key => $label): ?><option value="<?= e($key) ?>"<?= $menuValues['dropdown_type'] === $key ? ' selected' : '' ?>><?= e($isFooterMenu && $key === 'none' ? 'Geen links onder de titel' : $label) ?></option><?php endforeach; ?>
       </select>
       <p class="form-text mb-0" id="menu-dropdown-help">Handmatige submenu-items voeg je na het opslaan toe in het overzicht.</p>
       <?php if ($hasMenuChildren): ?><p class="form-text mb-0">Dit item bevat handmatige submenu-items. Verwijder die eerst voordat je een ander type kiest.</p><?php endif; ?>
@@ -83,7 +83,7 @@ foreach ($headerItems as $candidate) {
     <?php endif; ?>
     <div class="d-flex flex-wrap align-items-center gap-2">
       <button type="submit" class="btn d-inline-flex align-items-center gap-2"><?= header_menu_icon('check') ?>Menu-item opslaan</button>
-      <a href="menu.php" class="btn header-admin-cancel">Annuleren</a>
+      <a href="<?= e($menuUrl) ?>" class="btn header-admin-cancel">Annuleren</a>
     </div>
   </form>
 </div>

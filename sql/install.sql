@@ -184,6 +184,48 @@ UNION ALL
 SELECT id, 'Declareren', 'declaratie', 10, 'declaratie_submenu' FROM header_menu_items WHERE seed_key = 'contact';
 INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('header_menu_initialized', '1');
 
+-- Zelfstandige footernavigatie.
+CREATE TABLE IF NOT EXISTS footer_menu_items (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    parent_id INT UNSIGNED NULL,
+    label VARCHAR(150) NOT NULL,
+    link_type VARCHAR(30) NOT NULL,
+    page_id INT UNSIGNED NULL,
+    link_value VARCHAR(2048) NOT NULL DEFAULT '',
+    dropdown_type VARCHAR(30) NOT NULL DEFAULT 'none',
+    volgorde INT NOT NULL DEFAULT 0,
+    actief TINYINT(1) NOT NULL DEFAULT 1,
+    seed_key VARCHAR(100) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uniq_footer_seed (seed_key),
+    KEY idx_footer_order (parent_id, volgorde, id),
+    KEY idx_footer_page (page_id),
+    CONSTRAINT fk_footer_parent FOREIGN KEY (parent_id) REFERENCES footer_menu_items (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_footer_page FOREIGN KEY (page_id) REFERENCES pages (id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+START TRANSACTION;
+INSERT IGNORE INTO footer_menu_items (label, link_type, dropdown_type, volgorde, seed_key)
+SELECT groepen.label, 'heading', groepen.dropdown_type, groepen.positie, groepen.sleutel
+FROM (
+    SELECT 'Snel naar' AS label, 'manual' AS dropdown_type, 1 AS positie, 'website' AS sleutel
+    UNION ALL SELECT 'Onze speltakken', 'speltakken', 2, 'speltakken'
+    UNION ALL SELECT 'Contact en regelen', 'manual', 3, 'praktisch'
+) AS groepen
+WHERE NOT EXISTS (SELECT 1 FROM settings WHERE setting_key = 'footer_menu_initialized');
+INSERT IGNORE INTO footer_menu_items (parent_id, label, link_type, page_id, link_value, volgorde, seed_key)
+SELECT footer.id, item.label, item.link_type, item.page_id, item.link_value,
+    CASE item.seed_key WHEN 'verhuur' THEN 2 WHEN 'declaratie_submenu' THEN 3 ELSE item.volgorde END,
+    CASE item.seed_key WHEN 'contact_submenu' THEN 'contact' WHEN 'declaratie_submenu' THEN 'declaratie' ELSE item.seed_key END
+FROM footer_menu_items footer
+JOIN header_menu_items item ON (
+    (footer.seed_key = 'website' AND item.seed_key IN ('home', 'programma', 'speltakken', 'lidworden'))
+    OR (footer.seed_key = 'praktisch' AND item.seed_key IN ('contact_submenu', 'verhuur', 'declaratie_submenu'))
+)
+WHERE NOT EXISTS (SELECT 1 FROM settings WHERE setting_key = 'footer_menu_initialized');
+INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('footer_menu_initialized', '1');
+COMMIT;
+
 -- ------------------------------------------------------------
 -- Beheerders (admin-login voor het CMS)
 -- ------------------------------------------------------------
